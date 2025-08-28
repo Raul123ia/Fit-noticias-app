@@ -41,6 +41,16 @@ export const news: NewsArticle[] = [
 
 export const events: Event[] = [
   {
+    id: 'event-4',
+    title: 'FIT-Con 2024',
+    description: 'Conferencia anual sobre tecnologías emergentes y su impacto en la ingeniería.',
+    imageUrl: 'https://picsum.photos/600/400?random=8',
+    date: '25 de Julio, 2024',
+    startDate: '2024-07-25',
+    time: '10:00 - 17:00',
+    location: 'Centro de convenciones de Tampico',
+  },
+  {
     id: 'event-1',
     title: 'Semana de la Ingeniería 2024',
     description: 'Una semana llena de conferencias, talleres y concursos para todos los estudiantes de la facultad.',
@@ -52,16 +62,6 @@ export const events: Event[] = [
     location: 'Auditorio "Ing. Miguel Alemán"',
   },
   {
-    id: 'event-2',
-    title: 'Feria de Proyectos Finales',
-    description: 'Presentación de los mejores proyectos desarrollados por los estudiantes durante el semestre.',
-    imageUrl: 'https://picsum.photos/600/400?random=6',
-    date: '5 de Diciembre, 2024',
-    startDate: '2024-12-05',
-    time: '10:00 - 14:00',
-    location: 'Gimnasio de la Facultad',
-  },
-  {
     id: 'event-3',
     title: 'Taller de Desarrollo de Apps Móviles con Flutter',
     description: 'Aprende a crear aplicaciones para iOS y Android desde cero con el framework de Google.',
@@ -71,9 +71,26 @@ export const events: Event[] = [
     time: '16:00 - 19:00',
     location: 'Laboratorio de Cómputo 3',
   },
+  {
+    id: 'event-2',
+    title: 'Feria de Proyectos Finales',
+    description: 'Presentación de los mejores proyectos desarrollados por los estudiantes durante el semestre.',
+    imageUrl: 'https://picsum.photos/600/400?random=6',
+    date: '5 de Diciembre, 2024',
+    startDate: '2024-12-05',
+    time: '10:00 - 14:00',
+    location: 'Gimnasio de la Facultad',
+  },
 ];
 
 export const importantDates: ImportantDate[] = [
+  {
+    id: 'date-5',
+    title: 'Periodo de Inscripciones Tardías',
+    date: '29 de Julio, 2024',
+    description: 'Última oportunidad para inscribirse al semestre Agosto-Diciembre 2024.',
+    startDate: '2024-07-29',
+  },
   {
     id: 'date-1',
     title: 'Inicio de Clases Semestre Agosto-Diciembre 2024',
