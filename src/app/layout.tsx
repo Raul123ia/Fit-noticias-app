@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarInset, SidebarRail } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toaster';
 import SidebarNav from '@/components/layout/sidebar-nav';
 
@@ -26,7 +26,8 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <SidebarProvider>
-          <Sidebar>
+          <Sidebar collapsible="icon">
+            <SidebarRail />
             <SidebarNav />
           </Sidebar>
           <SidebarInset>{children}</SidebarInset>
