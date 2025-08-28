@@ -45,8 +45,8 @@ export const events: Event[] = [
     title: 'FIT-Con 2024',
     description: 'Conferencia anual sobre tecnologías emergentes y su impacto en la ingeniería.',
     imageUrl: 'https://picsum.photos/600/400?random=8',
-    date: '25 de Julio, 2024',
-    startDate: '2024-07-25',
+    date: '15 de Agosto, 2024',
+    startDate: '2024-08-15',
     time: '10:00 - 17:00',
     location: 'Centro de convenciones de Tampico',
   },
@@ -87,9 +87,9 @@ export const importantDates: ImportantDate[] = [
   {
     id: 'date-5',
     title: 'Periodo de Inscripciones Tardías',
-    date: '29 de Julio, 2024',
+    date: '5 de Agosto, 2024',
     description: 'Última oportunidad para inscribirse al semestre Agosto-Diciembre 2024.',
-    startDate: '2024-07-29',
+    startDate: '2024-08-05',
   },
   {
     id: 'date-1',
