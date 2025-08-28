@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { SidebarProvider, Sidebar, SidebarInset, SidebarRail } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toaster';
-import SidebarNav from '@/components/layout/sidebar-nav';
+import Header from '@/components/layout/header';
 
 export const metadata: Metadata = {
   title: 'FIT Noticias',
@@ -25,13 +24,10 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <SidebarProvider>
-          <Sidebar collapsible="icon">
-            <SidebarRail />
-            <SidebarNav />
-          </Sidebar>
-          <SidebarInset>{children}</SidebarInset>
-        </SidebarProvider>
+        <div className="flex min-h-screen w-full flex-col">
+          <Header />
+          {children}
+        </div>
         <Toaster />
       </body>
     </html>

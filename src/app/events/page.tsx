@@ -1,18 +1,15 @@
-import Header from '@/components/layout/header';
 import { events } from '@/lib/data';
 import EventCard from '@/components/event-card';
 
 export default function EventsPage() {
   return (
-    <div className="flex min-h-screen w-full flex-col">
-      <Header title="Eventos Próximos" />
-      <main className="flex-1 p-4 md:p-6">
+    <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Eventos Próximos</h1>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {events.map((event) => (
             <EventCard key={event.id} event={event} />
           ))}
         </div>
       </main>
-    </div>
   );
 }
