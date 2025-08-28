@@ -5,15 +5,28 @@ import { news, events, importantDates } from '@/lib/data';
 import NewsCard from '@/components/news-card';
 import EventCard from '@/components/event-card';
 import DateCard from '@/components/date-card';
+import WeeklyCalendar from '@/components/weekly-calendar';
 
 export default function DashboardPage() {
   const recentNews = news.slice(0, 2);
   const upcomingEvents = events.slice(0, 2);
-  const nextDate = importantDates.slice(0, 1)[0];
+  const nextDate = importantDates[0];
 
   return (
     <main className="flex flex-1 flex-col gap-8 p-4 md:p-8">
       
+      <section>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-2xl font-bold tracking-tight">Actividad de la Semana</h2>
+          <Button variant="link" asChild>
+            <Link href="/calendar">
+              Ver calendario completo <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+        <WeeklyCalendar />
+      </section>
+
       <section>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-2xl font-bold tracking-tight">Noticias Recientes</h2>

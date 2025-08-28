@@ -17,7 +17,7 @@ export default function DateCard({ date }: DateCardProps) {
   const saved = isSaved(date.id);
 
   return (
-    <Card className="flex items-start gap-4 p-4 transition-all hover:shadow-md">
+    <Card className="flex items-start gap-4 p-4 transition-all hover:shadow-md w-full">
       <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-secondary">
         <Calendar className="h-6 w-6 text-secondary-foreground" />
       </div>

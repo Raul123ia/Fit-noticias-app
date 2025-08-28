@@ -41,16 +41,6 @@ export const news: NewsArticle[] = [
 
 export const events: Event[] = [
   {
-    id: 'event-4',
-    title: 'FIT-Con 2024',
-    description: 'Conferencia anual sobre tecnologías emergentes y su impacto en la ingeniería.',
-    imageUrl: 'https://picsum.photos/600/400?random=8',
-    date: '15 de Agosto, 2024',
-    startDate: '2024-08-15',
-    time: '10:00 - 17:00',
-    location: 'Centro de convenciones de Tampico',
-  },
-  {
     id: 'event-1',
     title: 'Semana de la Ingeniería 2024',
     description: 'Una semana llena de conferencias, talleres y concursos para todos los estudiantes de la facultad.',
@@ -62,16 +52,6 @@ export const events: Event[] = [
     location: 'Auditorio "Ing. Miguel Alemán"',
   },
   {
-    id: 'event-3',
-    title: 'Taller de Desarrollo de Apps Móviles con Flutter',
-    description: 'Aprende a crear aplicaciones para iOS y Android desde cero con el framework de Google.',
-    imageUrl: 'https://picsum.photos/600/400?random=7',
-    date: '18 de Septiembre, 2024',
-    startDate: '2024-09-18',
-    time: '16:00 - 19:00',
-    location: 'Laboratorio de Cómputo 3',
-  },
-  {
     id: 'event-2',
     title: 'Feria de Proyectos Finales',
     description: 'Presentación de los mejores proyectos desarrollados por los estudiantes durante el semestre.',
@@ -81,16 +61,39 @@ export const events: Event[] = [
     time: '10:00 - 14:00',
     location: 'Gimnasio de la Facultad',
   },
+  {
+    id: 'event-3',
+    title: 'Taller de Desarrollo de Apps Móviles con Flutter',
+    description: 'Aprende a crear aplicaciones para iOS y Android desde cero con el framework de Google.',
+    imageUrl: 'https://picsum.photos/600/400?random=7',
+    date: '18 de Septiembre, 2024',
+    startDate: '2024-09-18',
+    time: '16:00 - 19:00',
+    location: 'Laboratorio de Cómputo 3',
+  },
+    {
+    id: 'event-4',
+    title: 'FIT-Con 2024',
+    description: 'Conferencia anual sobre tecnologías emergentes y su impacto en la ingeniería.',
+    imageUrl: 'https://picsum.photos/600/400?random=8',
+    date: '15 de Agosto, 2024',
+    startDate: '2024-08-15',
+    time: '10:00 - 17:00',
+    location: 'Centro de convenciones de Tampico',
+  },
+  {
+    id: 'event-5',
+    title: 'Conferencia de Ciberseguridad',
+    description: 'Aprende sobre las últimas amenazas y cómo protegerte.',
+    imageUrl: 'https://picsum.photos/600/400?random=9',
+    date: '22 de Agosto, 2024',
+    startDate: '2024-08-22',
+    time: '11:00 - 13:00',
+    location: 'Sala de usos múltiples',
+  },
 ];
 
 export const importantDates: ImportantDate[] = [
-  {
-    id: 'date-5',
-    title: 'Periodo de Inscripciones Tardías',
-    date: '5 de Agosto, 2024',
-    description: 'Última oportunidad para inscribirse al semestre Agosto-Diciembre 2024.',
-    startDate: '2024-08-05',
-  },
   {
     id: 'date-1',
     title: 'Inicio de Clases Semestre Agosto-Diciembre 2024',
@@ -118,6 +121,13 @@ export const importantDates: ImportantDate[] = [
     date: '20 de Diciembre, 2024 - 6 de Enero, 2025',
     description: 'Periodo vacacional de fin de año.',
     startDate: '2024-12-20',
+  },
+    {
+    id: 'date-5',
+    title: 'Periodo de Inscripciones Tardías',
+    date: '5 de Agosto, 2024',
+    description: 'Última oportunidad para inscribirse al semestre Agosto-Diciembre 2024.',
+    startDate: '2024-08-05',
   },
 ];
 
