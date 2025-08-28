@@ -8,12 +8,17 @@ import { events, importantDates } from '@/lib/data';
 import type { Event, ImportantDate } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { Clock, MapPin, Calendar as CalendarIcon, Milestone } from 'lucide-react';
-import {addDays, parseISO, isWithinInterval, format, startOfDay} from 'date-fns';
+import {addDays, parse, isWithinInterval, format, startOfDay} from 'date-fns';
 import { es } from 'date-fns/locale';
 
+function parseDate(dateString: string): Date {
+    // We assume YYYY-MM-DD format
+    return parse(dateString, 'yyyy-MM-dd', new Date());
+}
+
 function getDatesInRange(startDate: string, endDate?: string) {
-  const start = parseISO(startDate);
-  const end = endDate ? parseISO(endDate) : start;
+  const start = parseDate(startDate);
+  const end = endDate ? parseDate(endDate) : start;
   const dates = [];
   let currentDate = start;
   while (currentDate <= end) {
@@ -34,7 +39,7 @@ export default function EventCalendar() {
 
     const importantDateDates = new Set<number>();
     importantDates.forEach(d => {
-       importantDateDates.add(parseISO(d.startDate).getTime());
+       importantDateDates.add(parseDate(d.startDate).getTime());
     });
     
     return {
@@ -46,16 +51,17 @@ export default function EventCalendar() {
   const selectedItems = useMemo(() => {
     if (!date) return { selectedEvents: [], selectedDates: [] };
     
+    const selectedDate = startOfDay(date);
+    
     const selectedEvents = events.filter(event => {
-      const selectedDate = startOfDay(date);
-      const eventStart = parseISO(event.startDate);
-      const eventEnd = event.endDate ? parseISO(event.endDate) : eventStart;
+      const eventStart = parseDate(event.startDate);
+      const eventEnd = event.endDate ? parseDate(event.endDate) : eventStart;
 
-      return isWithinInterval(selectedDate, { start: eventStart, end: eventEnd });
+      return isWithinInterval(selectedDate, { start: startOfDay(eventStart), end: startOfDay(eventEnd) });
     });
 
     const selectedDates = importantDates.filter(d => {
-        return parseISO(d.startDate).getTime() === startOfDay(date).getTime();
+        return parseDate(d.startDate).getTime() === selectedDate.getTime();
     });
 
     return { selectedEvents, selectedDates };
@@ -116,7 +122,7 @@ export default function EventCalendar() {
       </Card>
       <div className="space-y-4">
         <h2 className="text-xl font-bold">
-          Actividad para {date ? format(date, 'do \'de\' MMMM', { locale: es }) : 'el día seleccionado'}
+          Actividad para {date ? format(date, "do 'de' MMMM", { locale: es }) : 'el día seleccionado'}
         </h2>
         {selectedEvents.length > 0 || selectedDates.length > 0 ? (
           <div className="space-y-4">
