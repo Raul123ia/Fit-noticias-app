@@ -25,7 +25,9 @@ export default function DashboardPage() {
         </div>
         <div className="grid gap-6 md:grid-cols-2">
           {recentNews.map((article) => (
-            <NewsCard key={article.id} article={article} />
+             <Link key={article.id} href={`/news/${article.id}`} className="flex">
+                <NewsCard article={article} />
+             </Link>
           ))}
         </div>
       </section>
@@ -41,7 +43,9 @@ export default function DashboardPage() {
         </div>
         <div className="grid gap-6 md:grid-cols-2">
           {upcomingEvents.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <Link key={event.id} href={`/events/${event.id}`} className="flex">
+              <EventCard event={event} />
+            </Link>
           ))}
         </div>
       </section>
