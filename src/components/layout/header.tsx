@@ -25,7 +25,7 @@ export default function Header() {
         <Link href="/dashboard" className="flex items-center gap-2 text-lg font-semibold md:text-base">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
-              <text x="5" y="18" fontSize="16" fill="white" fontFamily="Arial, sans-serif" fontWeight="bold">FIT</text>
+              <text x="12" y="16" textAnchor="middle" dominantBaseline="middle" fontSize="12" fill="white" fontFamily="Arial, sans-serif" fontWeight="bold">FIT</text>
             </svg>
           </div>
           <span className="sr-only">FIT Noticias</span>
@@ -55,7 +55,7 @@ export default function Header() {
             <Link href="/dashboard" className="flex items-center gap-2 text-lg font-semibold">
                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
-                  <text x="5" y="18" fontSize="16" fill="white" fontFamily="Arial, sans-serif" fontWeight="bold">FIT</text>
+                  <text x="12" y="16" textAnchor="middle" dominantBaseline="middle" fontSize="12" fill="white" fontFamily="Arial, sans-serif" fontWeight="bold">FIT</text>
                 </svg>
                </div>
               <span className="sr-only">FIT Noticias</span>
