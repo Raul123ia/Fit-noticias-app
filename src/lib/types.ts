@@ -13,6 +13,8 @@ export interface Event {
   description: string;
   imageUrl: string;
   date: string;
+  startDate: string; // YYYY-MM-DD
+  endDate?: string; // YYYY-MM-DD
   time: string;
   location: string;
 }
