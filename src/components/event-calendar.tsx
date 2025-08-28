@@ -4,50 +4,79 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { events } from '@/lib/data';
-import type { Event } from '@/lib/types';
+import { events, importantDates } from '@/lib/data';
+import type { Event, ImportantDate } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
-import { Clock, MapPin } from 'lucide-react';
-import {addDays, parseISO, isWithinInterval, format} from 'date-fns';
+import { Clock, MapPin, Calendar as CalendarIcon, Milestone } from 'lucide-react';
+import {addDays, parseISO, isWithinInterval, format, startOfDay} from 'date-fns';
 import { es } from 'date-fns/locale';
+
+function getDatesInRange(startDate: string, endDate?: string) {
+  const start = parseISO(startDate);
+  const end = endDate ? parseISO(endDate) : start;
+  const dates = [];
+  let currentDate = start;
+  while (currentDate <= end) {
+    dates.push(startOfDay(currentDate));
+    currentDate = addDays(currentDate, 1);
+  }
+  return dates;
+}
 
 export default function EventCalendar() {
   const [date, setDate] = useState<Date | undefined>(new Date());
 
-  const eventDates = useMemo(() => {
-    const dates = new Set<string>();
+  const { eventDates, importantDateDates } = useMemo(() => {
+    const eventDates = new Set<number>();
     events.forEach(event => {
-      const start = parseISO(event.startDate);
-      const end = event.endDate ? parseISO(event.endDate) : start;
-      let currentDate = start;
-      while (currentDate <= end) {
-        dates.add(format(currentDate, 'yyyy-MM-dd'));
-        currentDate = addDays(currentDate, 1);
-      }
+      getDatesInRange(event.startDate, event.endDate).forEach(d => eventDates.add(d.getTime()));
     });
-    return Array.from(dates).map(d => parseISO(d));
+
+    const importantDateDates = new Set<number>();
+    importantDates.forEach(d => {
+       importantDateDates.add(parseISO(d.startDate).getTime());
+    });
+    
+    return {
+        eventDates: Array.from(eventDates).map(d => new Date(d)),
+        importantDateDates: Array.from(importantDateDates).map(d => new Date(d))
+    };
   }, []);
 
-  const selectedEvents = useMemo(() => {
-    if (!date) return [];
+  const selectedItems = useMemo(() => {
+    if (!date) return { selectedEvents: [], selectedDates: [] };
     
-    return events.filter(event => {
-      const selectedDate = date;
+    const selectedEvents = events.filter(event => {
+      const selectedDate = startOfDay(date);
       const eventStart = parseISO(event.startDate);
       const eventEnd = event.endDate ? parseISO(event.endDate) : eventStart;
 
       return isWithinInterval(selectedDate, { start: eventStart, end: eventEnd });
     });
+
+    const selectedDates = importantDates.filter(d => {
+        return parseISO(d.startDate).getTime() === startOfDay(date).getTime();
+    });
+
+    return { selectedEvents, selectedDates };
+
   }, [date]);
 
+  const { selectedEvents, selectedDates } = selectedItems;
+
   const modifiers = {
-    highlighted: eventDates,
+    event: eventDates,
+    importantDate: importantDateDates,
   };
 
   const modifiersStyles = {
-    highlighted: {
+    event: {
       color: 'hsl(var(--primary-foreground))',
       backgroundColor: 'hsl(var(--primary))',
+    },
+    importantDate: {
+      color: 'hsl(var(--secondary-foreground))',
+      backgroundColor: 'hsl(var(--secondary))',
     },
   };
 
@@ -70,24 +99,35 @@ export default function EventCalendar() {
             className="rounded-md"
             locale={es}
             modifiers={modifiers}
-            modifiersStyles={modifiersStyles}
+            modifiersClassNames={modifiersStyles}
             footer={footer}
           />
+           <div className="flex justify-center gap-4 mt-4 text-sm">
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded-full bg-primary" />
+              <span>Eventos</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded-full bg-secondary" />
+              <span>Fechas Importantes</span>
+            </div>
+          </div>
         </CardContent>
       </Card>
       <div className="space-y-4">
         <h2 className="text-xl font-bold">
-          Eventos para {date ? format(date, 'do \'de\' MMMM', { locale: es }) : 'el día seleccionado'}
+          Actividad para {date ? format(date, 'do \'de\' MMMM', { locale: es }) : 'el día seleccionado'}
         </h2>
-        {selectedEvents.length > 0 ? (
+        {selectedEvents.length > 0 || selectedDates.length > 0 ? (
           <div className="space-y-4">
+            {selectedEvents.length > 0 && <h3 className="text-lg font-semibold text-primary flex items-center gap-2"><CalendarIcon className="h-5 w-5"/>Eventos</h3>}
             {selectedEvents.map(event => (
               <Link key={event.id} href={`/events/${event.id}`} className="block">
                 <Card className="transition-shadow hover:shadow-md">
                   <CardHeader>
-                    <CardTitle className="text-lg">{event.title}</CardTitle>
+                    <CardTitle className="text-base">{event.title}</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-2 text-sm text-muted-foreground">
+                  <CardContent className="space-y-1 text-sm text-muted-foreground">
                      <div className="flex items-center gap-2">
                       <Clock className="h-4 w-4" />
                       <span>{event.time}</span>
@@ -100,10 +140,24 @@ export default function EventCalendar() {
                 </Card>
               </Link>
             ))}
+
+            {selectedDates.length > 0 && <h3 className="text-lg font-semibold text-secondary flex items-center gap-2 mt-4"><Milestone className="h-5 w-5"/>Fechas Importantes</h3>}
+             {selectedDates.map(d => (
+              <Link key={d.id} href={`/dates`} className="block">
+                <Card className="transition-shadow hover:shadow-md">
+                   <CardHeader>
+                    <CardTitle className="text-base">{d.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">{d.description}</p>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
           </div>
         ) : (
           <div className="flex h-40 items-center justify-center rounded-lg border-2 border-dashed">
-            <p className="text-muted-foreground">No hay eventos para este día.</p>
+            <p className="text-muted-foreground">No hay actividad para este día.</p>
           </div>
         )}
       </div>

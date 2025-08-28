@@ -8,6 +8,7 @@ export const news: NewsArticle[] = [
     imageUrl: 'https://picsum.photos/600/400?random=1',
     category: 'Académico',
     date: '15 de Julio, 2024',
+    startDate: '2024-07-15',
   },
   {
     id: 'news-2',
@@ -16,6 +17,7 @@ export const news: NewsArticle[] = [
     imageUrl: 'https://picsum.photos/600/400?random=2',
     category: 'Concursos',
     date: '12 de Julio, 2024',
+    startDate: '2024-07-12',
   },
   {
     id: 'news-3',
@@ -24,6 +26,7 @@ export const news: NewsArticle[] = [
     imageUrl: 'https://picsum.photos/600/400?random=3',
     category: 'Internacional',
     date: '10 de Julio, 2024',
+    startDate: '2024-07-10',
   },
   {
     id: 'news-4',
@@ -32,6 +35,7 @@ export const news: NewsArticle[] = [
     imageUrl: 'https://picsum.photos/600/400?random=4',
     category: 'Eventos',
     date: '8 de Julio, 2024',
+    startDate: '2024-07-08',
   },
 ];
 
@@ -75,24 +79,28 @@ export const importantDates: ImportantDate[] = [
     title: 'Inicio de Clases Semestre Agosto-Diciembre 2024',
     date: '12 de Agosto, 2024',
     description: 'Primer día del periodo escolar. ¡Bienvenidos todos!',
+    startDate: '2024-08-12',
   },
   {
     id: 'date-2',
     title: 'Fecha Límite para Bajas de Materias',
     date: '30 de Agosto, 2024',
     description: 'Último día para dar de baja asignaturas sin que afecte el kardex.',
+    startDate: '2024-08-30',
   },
   {
     id: 'date-3',
     title: 'Periodo de Exámenes Parciales',
     date: '23-27 de Septiembre, 2024',
     description: 'Semana de evaluación del primer parcial para todas las materias.',
+    startDate: '2024-09-23',
   },
   {
     id: 'date-4',
     title: 'Vacaciones de Invierno',
     date: '20 de Diciembre, 2024 - 6 de Enero, 2025',
     description: 'Periodo vacacional de fin de año.',
+    startDate: '2024-12-20',
   },
 ];
 

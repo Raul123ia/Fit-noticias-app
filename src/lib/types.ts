@@ -5,6 +5,7 @@ export interface NewsArticle {
   imageUrl: string;
   category: string;
   date: string;
+  startDate: string; // YYYY-MM-DD
 }
 
 export interface Event {
@@ -24,6 +25,7 @@ export interface ImportantDate {
   title: string;
   date: string;
   description: string;
+  startDate: string; // YYYY-MM-DD
 }
 
 export type SavedItem = (NewsArticle & { type: 'news' }) | (Event & { type: 'event' }) | (ImportantDate & { type: 'date' });
