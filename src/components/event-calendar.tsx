@@ -11,6 +11,7 @@ import { Clock, MapPin, Calendar as CalendarIcon, Milestone, CheckCircle } from 
 import {addDays, parse, isWithinInterval, format, startOfDay} from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useEventAttendance } from '@/hooks/use-event-attendance';
+import { cn } from '@/lib/utils';
 
 function parseDate(dateString: string): Date {
     // We assume YYYY-MM-DD format
@@ -35,6 +36,7 @@ export default function EventCalendar() {
 
   const { eventDates, importantDateDates, attendingEventDates } = useMemo(() => {
     const eventDates = new Set<number>();
+    const importantDateDates = new Set<number>();
     const attendingEventDates = new Set<number>();
 
     events.forEach(event => {
@@ -42,15 +44,15 @@ export default function EventCalendar() {
       const isAttending = attendingIds.has(event.id);
       
       dates.forEach(d => {
+        const time = d.getTime();
         if (isAttending) {
-            attendingEventDates.add(d.getTime());
+            attendingEventDates.add(time);
         } else {
-            eventDates.add(d.getTime());
+            eventDates.add(time);
         }
       });
     });
 
-    const importantDateDates = new Set<number>();
     importantDates.forEach(d => {
        importantDateDates.add(parseDate(d.startDate).getTime());
     });
@@ -92,19 +94,19 @@ export default function EventCalendar() {
 
   const modifiersStyles = {
     event: {
-      color: 'hsl(var(--secondary-foreground))',
-      backgroundColor: 'hsl(var(--secondary))',
+        color: 'hsl(var(--secondary-foreground))',
+        backgroundColor: 'hsl(var(--secondary))',
     },
     importantDate: {
-      color: 'hsl(var(--primary-foreground))',
-      backgroundColor: 'hsl(var(--primary))',
+        color: 'hsl(var(--primary-foreground))',
+        backgroundColor: 'hsl(var(--primary))',
     },
     attending: {
-      color: 'hsl(var(--primary-foreground))',
-      backgroundColor: 'hsl(var(--primary))',
+        color: 'hsl(var(--primary-foreground))',
+        backgroundColor: 'hsl(var(--primary))',
     },
   };
-
+  
   const footer = date ? (
     <p className="mt-2 text-sm text-center text-muted-foreground">
       Has seleccionado {format(date, 'PPP', { locale: es })}.
@@ -124,7 +126,7 @@ export default function EventCalendar() {
             className="rounded-md"
             locale={es}
             modifiers={modifiers}
-            modifiersClassNames={modifiersStyles}
+            modifiersStyles={modifiersStyles}
             footer={footer}
           />
            <div className="flex justify-center gap-4 mt-4 text-sm">
@@ -145,7 +147,7 @@ export default function EventCalendar() {
         </h2>
         {selectedEvents.length > 0 || selectedDates.length > 0 ? (
           <div className="space-y-4">
-            {selectedEvents.length > 0 && <h3 className="text-lg font-semibold text-secondary flex items-center gap-2"><CalendarIcon className="h-5 w-5"/>Eventos</h3>}
+            {selectedEvents.length > 0 && <h3 className={cn("text-lg font-semibold flex items-center gap-2", attendingIds.has(selectedEvents[0].id) ? 'text-primary' : 'text-secondary')}><CalendarIcon className="h-5 w-5"/>Eventos</h3>}
             {selectedEvents.map(event => (
               <Link key={event.id} href={`/events/${event.id}`} className="block">
                 <Card className="transition-shadow hover:shadow-md">
