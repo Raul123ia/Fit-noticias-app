@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 
 const ATTENDING_EVENTS_KEY = 'fit-noticias-attending-events';
 
-export function useEventAttendance(eventId: string, initialAttendees: number) {
+export function useEventAttendance(eventId?: string, initialAttendees?: number) {
   const [attendingIds, setAttendingIds] = useState<Set<string>>(new Set());
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -30,6 +30,7 @@ export function useEventAttendance(eventId: string, initialAttendees: number) {
   };
 
   const toggleAttendance = useCallback(() => {
+    if (!eventId) return;
     setAttendingIds(prevIds => {
       const newIds = new Set(prevIds);
       if (newIds.has(eventId)) {
@@ -42,9 +43,9 @@ export function useEventAttendance(eventId: string, initialAttendees: number) {
     });
   }, [eventId]);
 
-  const isAttending = attendingIds.has(eventId);
+  const isAttending = eventId ? attendingIds.has(eventId) : false;
 
-  const attendeeCount = isAttending ? initialAttendees + 1 : initialAttendees;
+  const attendeeCount = (initialAttendees !== undefined && isAttending) ? initialAttendees + 1 : initialAttendees;
 
-  return { isAttending, toggleAttendance, attendeeCount, isLoaded };
+  return { isAttending, toggleAttendance, attendeeCount, isLoaded, attendingIds };
 }
