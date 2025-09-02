@@ -29,9 +29,11 @@ export default function EventDetailPage({ params }: { params: { id: string } }) 
             </div>
           </CardHeader>
           <CardContent className="p-6 md:p-8">
-            <div className="flex items-start justify-between gap-4">
-                <CardTitle className="mb-4 text-3xl font-bold md:text-4xl">{event.title}</CardTitle>
-                <ReminderButton itemId={event.id} />
+            <div className="flex items-start justify-between gap-4 mb-4">
+                <CardTitle className="text-3xl font-bold md:text-4xl">{event.title}</CardTitle>
+                <div className="ml-auto flex-shrink-0">
+                  <ReminderButton itemId={event.id} />
+                </div>
             </div>
             
             <div className="mb-6 space-y-3 text-muted-foreground">

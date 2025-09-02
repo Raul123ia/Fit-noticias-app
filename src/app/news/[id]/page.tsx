@@ -29,14 +29,16 @@ export default function NewsDetailPage({ params }: { params: { id: string } }) {
           </CardHeader>
           <CardContent className="p-6 md:p-8">
             <div className="flex items-start justify-between gap-4">
-                <div>
-                    <div className="mb-4 flex items-center gap-4">
+                <div className="flex-1">
+                    <div className="mb-4 flex items-center gap-4 flex-wrap">
                         <Badge variant="secondary">{article.category}</Badge>
                         <p className="text-sm text-muted-foreground">{article.date}</p>
                     </div>
                     <CardTitle className="mb-4 text-3xl font-bold md:text-4xl">{article.title}</CardTitle>
                 </div>
-                <ReminderButton itemId={article.id} />
+                <div className="ml-auto flex-shrink-0">
+                  <ReminderButton itemId={article.id} />
+                </div>
             </div>
 
             <CardDescription className="text-lg text-foreground/80">
