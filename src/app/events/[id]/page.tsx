@@ -2,8 +2,9 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { events } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Calendar, Clock, MapPin, Users } from 'lucide-react';
+import { Calendar, Clock, MapPin, Users, Bookmark } from 'lucide-react';
 import EventAttendance from '@/components/event-attendance';
+import ReminderButton from '@/components/reminder-button';
 
 export default function EventDetailPage({ params }: { params: { id: string } }) {
   const event = events.find(e => e.id === params.id);
@@ -28,7 +29,10 @@ export default function EventDetailPage({ params }: { params: { id: string } }) 
             </div>
           </CardHeader>
           <CardContent className="p-6 md:p-8">
-            <CardTitle className="mb-4 text-3xl font-bold md:text-4xl">{event.title}</CardTitle>
+            <div className="flex items-start justify-between gap-4">
+                <CardTitle className="mb-4 text-3xl font-bold md:text-4xl">{event.title}</CardTitle>
+                <ReminderButton itemId={event.id} />
+            </div>
             
             <div className="mb-6 space-y-3 text-muted-foreground">
               <div className="flex items-center gap-3">
