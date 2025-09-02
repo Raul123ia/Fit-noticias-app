@@ -1,0 +1,42 @@
+'use client';
+
+import { useEventAttendance } from '@/hooks/use-event-attendance';
+import { Button } from '@/components/ui/button';
+import { Users, Check, Plus, Loader2 } from 'lucide-react';
+import { Skeleton } from './ui/skeleton';
+
+interface EventAttendanceProps {
+  eventId: string;
+  initialAttendees: number;
+}
+
+export default function EventAttendance({ eventId, initialAttendees }: EventAttendanceProps) {
+  const { isAttending, toggleAttendance, attendeeCount, isLoaded } = useEventAttendance(eventId, initialAttendees);
+
+  return (
+    <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between rounded-lg border bg-card text-card-foreground p-4">
+      <div className="flex items-center gap-3">
+        <Users className="h-6 w-6 text-muted-foreground" />
+        <div>
+          <p className="font-bold text-lg">{isLoaded ? attendeeCount : <Skeleton className="h-6 w-12" />}</p>
+          <p className="text-sm text-muted-foreground">Asistentes confirmados</p>
+        </div>
+      </div>
+      {!isLoaded ? <Skeleton className="h-10 w-44" /> :
+      <Button onClick={toggleAttendance} variant={isAttending ? 'secondary' : 'default'} size="lg">
+        {isAttending ? (
+          <>
+            <Check className="mr-2 h-5 w-5" />
+            Asistencia Confirmada
+          </>
+        ) : (
+          <>
+            <Plus className="mr-2 h-5 w-5" />
+            Confirmar Asistencia
+          </>
+        )}
+      </Button>
+      }
+    </div>
+  );
+}

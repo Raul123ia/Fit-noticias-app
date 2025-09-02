@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { events } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Calendar, Clock, MapPin } from 'lucide-react';
+import { Calendar, Clock, MapPin, Users } from 'lucide-react';
+import EventAttendance from '@/components/event-attendance';
 
 export default function EventDetailPage({ params }: { params: { id: string } }) {
   const event = events.find(e => e.id === params.id);
@@ -44,9 +45,12 @@ export default function EventDetailPage({ params }: { params: { id: string } }) 
               </div>
             </div>
 
-            <CardDescription className="text-lg text-foreground/80">
+            <CardDescription className="mb-8 text-lg text-foreground/80">
               {event.description}
             </CardDescription>
+
+            <EventAttendance eventId={event.id} initialAttendees={event.attendees || 0} />
+
           </CardContent>
         </Card>
       </div>

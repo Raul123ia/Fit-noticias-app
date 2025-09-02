@@ -50,6 +50,7 @@ export const events: Event[] = [
     endDate: '2024-08-24',
     time: '09:00 - 18:00',
     location: 'Auditorio "Ing. Miguel Alemán"',
+    attendees: 125,
   },
   {
     id: 'event-2',
@@ -60,6 +61,7 @@ export const events: Event[] = [
     startDate: '2024-12-05',
     time: '10:00 - 14:00',
     location: 'Gimnasio de la Facultad',
+    attendees: 78,
   },
   {
     id: 'event-3',
@@ -70,6 +72,7 @@ export const events: Event[] = [
     startDate: '2024-09-18',
     time: '16:00 - 19:00',
     location: 'Laboratorio de Cómputo 3',
+    attendees: 30,
   },
     {
     id: 'event-4',
@@ -80,6 +83,7 @@ export const events: Event[] = [
     startDate: '2024-08-15',
     time: '10:00 - 17:00',
     location: 'Centro de convenciones de Tampico',
+    attendees: 250,
   },
   {
     id: 'event-5',
@@ -90,6 +94,7 @@ export const events: Event[] = [
     startDate: '2024-08-22',
     time: '11:00 - 13:00',
     location: 'Sala de usos múltiples',
+    attendees: 95,
   },
 ];
 

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Newspaper, Calendar as CalendarIcon, Milestone, Lightbulb, Bookmark } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Calendar as CalendarIcon, Milestone, Bookmark } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Menu } from 'lucide-react';
@@ -13,7 +13,6 @@ const links = [
   { href: '/events', label: 'Eventos', icon: CalendarIcon },
   { href: '/calendar', label: 'Calendario', icon: CalendarIcon },
   { href: '/dates', label: 'Fechas', icon: Milestone },
-  { href: '/recommendations', label: 'Para ti', icon: Lightbulb },
   { href: '/saved', label: 'Guardados', icon: Bookmark },
 ];
 

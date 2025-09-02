@@ -18,6 +18,7 @@ export interface Event {
   endDate?: string; // YYYY-MM-DD
   time: string;
   location: string;
+  attendees?: number;
 }
 
 export interface ImportantDate {
