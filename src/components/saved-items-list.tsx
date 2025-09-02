@@ -1,21 +1,30 @@
 'use client';
 
 import { useSavedItems } from '@/hooks/use-saved-items';
+import { useEventAttendance } from '@/hooks/use-event-attendance';
 import { news, events, importantDates } from '@/lib/data';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import NewsCard from './news-card';
 import EventCard from './event-card';
 import DateCard from './date-card';
-import { Bookmark } from 'lucide-react';
+import { Bookmark, CheckCircle } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
+import { Separator } from './ui/separator';
 
 export default function SavedItemsList() {
-  const { savedIds, isLoaded } = useSavedItems();
+  const { savedIds, isLoaded: savedItemsLoaded } = useSavedItems();
+  const { attendingIds, isLoaded: attendanceLoaded } = useEventAttendance();
+  const isLoaded = savedItemsLoaded && attendanceLoaded;
 
   const savedNews = news.filter(item => savedIds.includes(item.id));
-  const savedEvents = events.filter(item => savedIds.includes(item.id));
   const savedDates = importantDates.filter(item => savedIds.includes(item.id));
-
+  
+  const attendingEvents = events.filter(item => attendingIds.has(item.id));
+  // Interested events are those saved but not being attended
+  const interestedEvents = events.filter(item => savedIds.includes(item.id) && !attendingIds.has(item.id));
+  
+  const savedEventsCount = attendingEvents.length + interestedEvents.length;
+  
   if (!isLoaded) {
     return (
       <div className="space-y-4">
@@ -29,7 +38,7 @@ export default function SavedItemsList() {
     );
   }
   
-  const noItemsSaved = savedNews.length === 0 && savedEvents.length === 0 && savedDates.length === 0;
+  const noItemsSaved = savedNews.length === 0 && savedEventsCount === 0 && savedDates.length === 0;
 
   if (noItemsSaved) {
     return (
@@ -45,7 +54,7 @@ export default function SavedItemsList() {
     <Tabs defaultValue="news" className="w-full">
       <TabsList className="grid w-full grid-cols-3">
         <TabsTrigger value="news">Noticias ({savedNews.length})</TabsTrigger>
-        <TabsTrigger value="events">Eventos ({savedEvents.length})</TabsTrigger>
+        <TabsTrigger value="events">Eventos ({savedEventsCount})</TabsTrigger>
         <TabsTrigger value="dates">Fechas ({savedDates.length})</TabsTrigger>
       </TabsList>
       <TabsContent value="news" className="mt-6">
@@ -56,9 +65,33 @@ export default function SavedItemsList() {
         ) : <p className="py-10 text-center text-muted-foreground">No hay noticias guardadas.</p>}
       </TabsContent>
       <TabsContent value="events" className="mt-6">
-        {savedEvents.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {savedEvents.map(item => <EventCard key={item.id} event={item} />)}
+        {savedEventsCount > 0 ? (
+          <div className="space-y-8">
+            {attendingEvents.length > 0 && (
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight mb-4 flex items-center gap-2">
+                  <CheckCircle className="h-6 w-6 text-primary" />
+                  Eventos a los que Asistirás
+                </h2>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {attendingEvents.map(item => <EventCard key={item.id} event={item} />)}
+                </div>
+              </div>
+            )}
+            
+            {attendingEvents.length > 0 && interestedEvents.length > 0 && <Separator />}
+
+            {interestedEvents.length > 0 && (
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight mb-4 flex items-center gap-2">
+                   <Bookmark className="h-6 w-6 text-primary" />
+                  Eventos que te Interesan
+                </h2>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {interestedEvents.map(item => <EventCard key={item.id} event={item} />)}
+                </div>
+              </div>
+            )}
           </div>
         ) : <p className="py-10 text-center text-muted-foreground">No hay eventos guardados.</p>}
       </TabsContent>
