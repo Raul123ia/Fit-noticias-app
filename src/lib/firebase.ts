@@ -1,29 +1,22 @@
-import { initializeApp, getApp, getApps } from 'firebase/app';
+import { initializeApp, getApp, getApps, FirebaseApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 
 const firebaseConfig = {
-  projectId: 'fit-noticias',
-  appId: '1:1024975292701:web:102036e4b6c139520979f4',
-  storageBucket: 'fit-noticias.firebasestorage.app',
-  apiKey: 'AIzaSyDIRv5u7Rt_E6wWXSEHN7s6Vlp3yT8SB80',
-  authDomain: 'fit-noticias.firebaseapp.com',
-  measurementId: '',
-  messagingSenderId: '1024975292701'
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
 };
 
-
 // Initialize Firebase
-let app;
+let app: FirebaseApp;
 if (!getApps().length) {
-    try {
-        app = initializeApp(firebaseConfig);
-    } catch (e) {
-        console.error('Failed to initialize Firebase', e);
-    }
+  app = initializeApp(firebaseConfig);
 } else {
-    app = getApp();
+  app = getApp();
 }
-
 
 const auth = getAuth(app);
 
