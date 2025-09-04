@@ -1,8 +1,29 @@
 'use client';
 import { createContext, useState, useEffect, ReactNode } from 'react';
-import { User, onAuthStateChanged } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { User, onAuthStateChanged, getAuth } from 'firebase/auth';
+import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { Skeleton } from '@/components/ui/skeleton';
+
+// Hardcoded config to fix initialization errors.
+const firebaseConfig = {
+  projectId: "fit-noticias",
+  appId: "1:1024975292701:web:102036e4b6c139520979f4",
+  storageBucket: "fit-noticias.firebasestorage.app",
+  apiKey: "AIzaSyDIRv5u7Rt_E6wWXSEHN7s6Vlp3yT8SB80",
+  authDomain: "fit-noticias.firebaseapp.com",
+  messagingSenderId: "1024975292701",
+};
+
+// Initialize Firebase
+let app: FirebaseApp;
+if (!getApps().length) {
+  app = initializeApp(firebaseConfig);
+} else {
+  app = getApp();
+}
+
+export const auth = getAuth(app);
+
 
 interface AuthContextType {
   user: User | null;

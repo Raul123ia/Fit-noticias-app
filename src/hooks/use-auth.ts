@@ -6,8 +6,7 @@ import {
   createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
-import { AuthContext } from '@/context/auth-context';
-import { auth } from '@/lib/firebase';
+import { AuthContext, auth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 
 export const useAuth = () => {
