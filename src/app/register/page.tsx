@@ -34,7 +34,7 @@ export default function RegisterPage() {
     try {
       await signUp(email, password);
       router.push('/dashboard');
-       toast({
+      toast({
         title: '¡Bienvenido!',
         description: 'Tu cuenta ha sido creada exitosamente.',
       });
@@ -92,8 +92,7 @@ export default function RegisterPage() {
                 />
               </div>
                <div className="grid gap-2">
-                <Label htmlFor="confirm-password">Confirmar Contraseña</Label>
-                <Input
+                <Label htmlFor="confirm-password">Confirmar Contraseña</Label>                <Input
                   id="confirm-password"
                   type="password"
                   required
