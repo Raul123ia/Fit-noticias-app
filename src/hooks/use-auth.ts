@@ -3,6 +3,7 @@
 import { useContext } from 'react';
 import {
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 import { AuthContext } from '@/context/auth-context';
@@ -21,10 +22,14 @@ export const useAuth = () => {
     return signInWithEmailAndPassword(auth, email, password);
   };
 
+  const signUp = async (email: string, password: string) => {
+    return createUserWithEmailAndPassword(auth, email, password);
+  };
+
   const signOut = async () => {
     await firebaseSignOut(auth);
     router.push('/login');
   };
 
-  return { ...context, signIn, signOut };
+  return { ...context, signIn, signUp, signOut };
 };
