@@ -1,14 +1,13 @@
 'use client';
 import { createContext, useState, useEffect, ReactNode, useMemo } from 'react';
-import { User, onAuthStateChanged, getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut as firebaseSignOut, Auth } from 'firebase/auth';
-import { app } from '@/lib/firebase';
+import { User, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  auth: Auth | null;
   signIn: (email: string, password: string) => Promise<any>;
   signUp: (email: string, password: string) => Promise<any>;
   signOut: () => Promise<void>;
@@ -17,7 +16,6 @@ interface AuthContextType {
 export const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
-  auth: null,
   signIn: async () => {},
   signUp: async () => {},
   signOut: async () => {},
@@ -32,46 +30,35 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  const auth = useMemo(() => {
-    if (typeof window === 'undefined') return null;
-    return getAuth(app);
-  }, []);
-
   useEffect(() => {
-    if (!auth) return;
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [auth]);
+  }, []);
   
   const signIn = async (email: string, password: string) => {
-    if (!auth) throw new Error('Auth service not available');
     return signInWithEmailAndPassword(auth, email, password);
   };
 
   const signUp = async (email: string, password: string) => {
-    if (!auth) throw new Error('Auth service not available');
     return createUserWithEmailAndPassword(auth, email, password);
   };
 
   const signOut = async () => {
-    if (auth) {
-        await firebaseSignOut(auth);
-    }
+    await firebaseSignOut(auth);
     router.push('/login');
   };
   
   const contextValue = useMemo(() => ({
     user,
     loading,
-    auth,
     signIn,
     signUp,
     signOut
-  }), [user, loading, auth]);
+  }), [user, loading]);
 
   if (loading) {
     return (
