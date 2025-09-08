@@ -28,7 +28,7 @@ export default function LoginPage() {
       console.error(error);
       toast({
         title: 'Error al iniciar sesión',
-        description: error.message || 'Por favor, verifica tus credenciales.',
+        description: 'Por favor, verifica tus credenciales.',
         variant: 'destructive',
       });
     } finally {
