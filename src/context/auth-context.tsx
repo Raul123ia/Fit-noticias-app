@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 
 interface AuthContextType {
   user: User | null;
+  isAdmin: boolean;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<any>;
   signUp: (email: string, password: string) => Promise<any>;
@@ -15,6 +16,7 @@ interface AuthContextType {
 
 export const AuthContext = createContext<AuthContextType>({
   user: null,
+  isAdmin: false,
   loading: true,
   signIn: async () => {},
   signUp: async () => {},
@@ -27,12 +29,14 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
+      setIsAdmin(user?.email === 'admin@fit.com');
       setLoading(false);
     });
 
@@ -54,11 +58,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   
   const contextValue = useMemo(() => ({
     user,
+    isAdmin,
     loading,
     signIn,
     signUp,
     signOut
-  }), [user, loading]);
+  }), [user, isAdmin, loading]);
 
   if (loading) {
     return (
