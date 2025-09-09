@@ -1,26 +1,10 @@
 'use client';
 import { createContext, useState, useEffect, ReactNode, useMemo } from 'react';
-import { User, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut as firebaseSignOut, Auth, getAuth } from 'firebase/auth';
-import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { getFirestore, Firestore } from 'firebase/firestore';
+import { User, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
+import { auth, db } from '@/lib/firebase'; // Import from the new firebase file
+import { Firestore } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
-
-// Firebase configuration - Hardcoded directly here to ensure it's available.
-const firebaseConfig = {
-  projectId: "fit-noticias",
-  appId: "1:1024975292701:web:102036e4b6c139520979f4",
-  storageBucket: "fit-noticias.firebasestorage.app",
-  apiKey: "AIzaSyDIRv5u7Rt_E6wWXSEHN7s6Vlp3yT8SB80",
-  authDomain: "fit-noticias.firebaseapp.com",
-  messagingSenderId: "1024975292701",
-};
-
-interface FirebaseServices {
-  app: FirebaseApp;
-  auth: Auth;
-  db: Firestore;
-}
 
 interface AuthContextType {
   user: User | null;
@@ -46,53 +30,32 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
-// This function ensures we initialize firebase only once
-const getFirebaseServices = (): FirebaseServices => {
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    return { app, auth, db };
-};
-
-
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [firebaseServices, setFirebaseServices] = useState<FirebaseServices | null>(null);
   const router = useRouter();
 
   useEffect(() => {
-    // Initialize Firebase on the client side only
-    if (typeof window !== 'undefined' && !firebaseServices) {
-        setFirebaseServices(getFirebaseServices());
-    }
-  }, [firebaseServices]);
-
-  useEffect(() => {
-    if (firebaseServices) {
-        const unsubscribe = onAuthStateChanged(firebaseServices.auth, (user) => {
-          setUser(user);
-          setIsAdmin(user?.email === 'admin@fit.com');
-          setLoading(false);
-        });
-        return () => unsubscribe();
-    }
-  }, [firebaseServices]);
+    // Firebase auth is now initialized in firebase.ts, so we can use it directly.
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUser(user);
+      setIsAdmin(user?.email === 'admin@fit.com');
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
   
   const signIn = async (email: string, password: string) => {
-    if (!firebaseServices) throw new Error("Firebase not initialized");
-    return signInWithEmailAndPassword(firebaseServices.auth, email, password);
+    return signInWithEmailAndPassword(auth, email, password);
   };
 
   const signUp = async (email: string, password: string) => {
-    if (!firebaseServices) throw new Error("Firebase not initialized");
-    return createUserWithEmailAndPassword(firebaseServices.auth, email, password);
+    return createUserWithEmailAndPassword(auth, email, password);
   };
 
   const signOut = async () => {
-    if (!firebaseServices) throw new Error("Firebase not initialized");
-    await firebaseSignOut(firebaseServices.auth);
+    await firebaseSignOut(auth);
     router.push('/login');
   };
   
@@ -103,10 +66,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     signIn,
     signUp,
     signOut,
-    db: firebaseServices?.db || null
-  }), [user, isAdmin, loading, firebaseServices]);
+    db: db
+  }), [user, isAdmin, loading]);
 
-  if (loading || !firebaseServices) {
+  if (loading) {
     return (
         <div className="flex min-h-screen w-full flex-col bg-muted/40">
              <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 justify-between">
