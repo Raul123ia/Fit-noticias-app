@@ -15,7 +15,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { collection, addDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+
 
 const eventSchema = z.object({
   title: z.string().min(5, 'El título es muy corto'),
@@ -31,7 +31,7 @@ const eventSchema = z.object({
 type EventFormValues = z.infer<typeof eventSchema>;
 
 export default function AdminDashboardPage() {
-  const { user, isAdmin, loading, signOut } = useAuth();
+  const { user, isAdmin, loading, signOut, db } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -56,7 +56,7 @@ export default function AdminDashboardPage() {
     }
   }, [user, isAdmin, loading, router, toast]);
 
-  if (loading || !isAdmin) {
+  if (loading || !isAdmin || !db) {
     return <div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
 
