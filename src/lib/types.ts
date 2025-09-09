@@ -1,6 +1,14 @@
 
 import { Timestamp } from "firebase/firestore";
 
+export type UserRole = 'admin' | 'collaborator' | 'user';
+
+export interface UserProfile {
+  uid: string;
+  email: string;
+  role: UserRole;
+  createdAt: Timestamp;
+}
 export interface NewsArticle {
   id: string;
   title: string;
@@ -23,6 +31,9 @@ export interface Event {
   attendees?: number;
   // This will be generated dynamically
   date?: string; 
+  status: 'pending' | 'approved' | 'rejected';
+  createdBy: string; // UID of the user who created it
+  createdAt: Timestamp;
 }
 
 export interface ImportantDate {

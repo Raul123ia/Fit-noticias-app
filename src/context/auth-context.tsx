@@ -1,39 +1,32 @@
+
 'use client';
 import { createContext, useState, useEffect, ReactNode, useMemo } from 'react';
-import { User, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut as firebaseSignOut, Auth, getAuth } from 'firebase/auth';
-import { getFirestore, Firestore } from 'firebase/firestore';
-import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
+import { User, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
+import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
+import type { UserProfile } from '@/lib/types';
 
-// Your web app's Firebase configuration
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
-};
 
 interface AuthContextType {
   user: User | null;
-  isAdmin: boolean;
+  userProfile: UserProfile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<any>;
   signUp: (email: string, password: string) => Promise<any>;
   signOut: () => Promise<void>;
-  db: Firestore | null;
+  db: typeof db; // Use the imported db instance
 }
 
 export const AuthContext = createContext<AuthContextType>({
   user: null,
-  isAdmin: false,
+  userProfile: null,
   loading: true,
   signIn: async () => {},
   signUp: async () => {},
   signOut: async () => {},
-  db: null,
+  db: db,
 });
 
 interface AuthProviderProps {
@@ -42,54 +35,79 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [auth, setAuth] = useState<Auth | null>(null);
-  const [db, setDb] = useState<Firestore | null>(null);
   const router = useRouter();
 
   useEffect(() => {
-    // Initialize Firebase on the client side
-    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-    const authInstance = getAuth(app);
-    const dbInstance = getFirestore(app);
-
-    setAuth(authInstance);
-    setDb(dbInstance);
-
-    const unsubscribe = onAuthStateChanged(authInstance, (user) => {
-      setUser(user);
-      setIsAdmin(user?.email === 'admin@fit.com');
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setLoading(true);
+      if (user) {
+        setUser(user);
+        // Fetch user profile from Firestore
+        const userDocRef = doc(db, "users", user.uid);
+        const docSnap = await getDoc(userDocRef);
+        if (docSnap.exists()) {
+          setUserProfile(docSnap.data() as UserProfile);
+        } else {
+          // This case might happen if a user is created in Firebase Auth but not in Firestore
+          // Or for the hardcoded admin user.
+          if (user.email === 'admin@fit.com') {
+             const adminProfile: UserProfile = {
+                uid: user.uid,
+                email: user.email!,
+                role: 'admin',
+                createdAt: serverTimestamp(),
+              };
+             await setDoc(userDocRef, adminProfile);
+             setUserProfile(adminProfile);
+          } else {
+             setUserProfile(null); // Or a default profile
+          }
+        }
+      } else {
+        setUser(null);
+        setUserProfile(null);
+      }
       setLoading(false);
     });
     return () => unsubscribe();
   }, []);
   
   const signIn = async (email: string, password: string) => {
-    if (!auth) throw new Error("Firebase Auth not initialized");
     return signInWithEmailAndPassword(auth, email, password);
   };
 
   const signUp = async (email: string, password: string) => {
-    if (!auth) throw new Error("Firebase Auth not initialized");
-    return createUserWithEmailAndPassword(auth, email, password);
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+    // Create a user document in Firestore
+    const userDocRef = doc(db, "users", user.uid);
+    const newUserProfile: UserProfile = {
+        uid: user.uid,
+        email: user.email!,
+        role: 'user', // Default role for new sign-ups
+        createdAt: serverTimestamp(),
+    };
+    await setDoc(userDocRef, newUserProfile);
+    setUserProfile(newUserProfile);
+    return userCredential;
   };
 
   const signOut = async () => {
-    if (!auth) throw new Error("Firebase Auth not initialized");
     await firebaseSignOut(auth);
     router.push('/login');
   };
   
   const contextValue = useMemo(() => ({
     user,
-    isAdmin,
+    userProfile,
     loading,
     signIn,
     signUp,
     signOut,
     db
-  }), [user, isAdmin, loading, auth, db]);
+  }), [user, userProfile, loading]);
 
   if (loading) {
     return (

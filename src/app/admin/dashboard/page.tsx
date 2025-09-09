@@ -2,7 +2,7 @@
 'use client';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -14,8 +14,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-
+import { collection, addDoc, serverTimestamp, where, query, getDocs, doc, updateDoc } from 'firebase/firestore';
+import type { Event } from '@/lib/types';
+import Image from 'next/image';
 
 const eventSchema = z.object({
   title: z.string().min(5, 'El título es muy corto'),
@@ -31,9 +32,14 @@ const eventSchema = z.object({
 type EventFormValues = z.infer<typeof eventSchema>;
 
 export default function AdminDashboardPage() {
-  const { user, isAdmin, loading, signOut, db } = useAuth();
+  const { user, userProfile, loading, signOut, db } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  const [pendingEvents, setPendingEvents] = useState<Event[]>([]);
+  const [isFetchingEvents, setIsFetchingEvents] = useState(true);
+
+  const isAdmin = userProfile?.role === 'admin';
+  const isCollaborator = userProfile?.role === 'collaborator';
 
   const form = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
@@ -50,27 +56,51 @@ export default function AdminDashboardPage() {
   });
 
   useEffect(() => {
-    if (!loading && !isAdmin) {
+    if (!loading && (!isAdmin && !isCollaborator)) {
       toast({ title: 'Acceso Denegado', description: 'No tienes permiso para ver esta página.', variant: 'destructive' });
       router.push('/login');
     }
-  }, [user, isAdmin, loading, router, toast]);
+  }, [user, userProfile, loading, router, toast, isAdmin, isCollaborator]);
+  
+  useEffect(() => {
+    if (isAdmin && db) {
+      const fetchPendingEvents = async () => {
+        setIsFetchingEvents(true);
+        try {
+          const eventsCollection = collection(db, 'events');
+          const q = query(eventsCollection, where('status', '==', 'pending'));
+          const eventSnapshot = await getDocs(q);
+          const eventList = eventSnapshot.docs.map(doc => ({...doc.data(), id: doc.id } as Event));
+          setPendingEvents(eventList);
+        } catch (error) {
+          console.error("Error fetching pending events: ", error);
+          toast({ title: 'Error', description: 'No se pudieron cargar los eventos pendientes.', variant: 'destructive' });
+        } finally {
+          setIsFetchingEvents(false);
+        }
+      };
+      fetchPendingEvents();
+    }
+  }, [isAdmin, db, toast]);
 
-  if (loading || !isAdmin || !db) {
+
+  if (loading || !userProfile || !db) {
     return <div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
 
   const onSubmit = async (values: EventFormValues) => {
-    if (!db) {
-        toast({ title: 'Error', description: 'La base de datos no está disponible.', variant: 'destructive' });
+    if (!db || !user) {
+        toast({ title: 'Error', description: 'No estás autenticado o la base de datos no está disponible.', variant: 'destructive' });
         return;
     }
     try {
-        const docRef = await addDoc(collection(db, 'events'), {
+        await addDoc(collection(db, 'events'), {
             ...values,
+            status: userProfile?.role === 'admin' ? 'approved' : 'pending',
+            createdBy: user.uid,
             createdAt: serverTimestamp(),
         });
-        toast({ title: '¡Éxito!', description: 'El evento ha sido creado.' });
+        toast({ title: '¡Éxito!', description: userProfile?.role === 'admin' ? 'El evento ha sido creado y publicado.' : 'El evento ha sido enviado para aprobación.' });
         form.reset();
     } catch (error) {
         console.error("Error adding document: ", error);
@@ -78,18 +108,75 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleApproveEvent = async (eventId: string) => {
+     if (!db) return;
+     try {
+        const eventRef = doc(db, 'events', eventId);
+        await updateDoc(eventRef, { status: 'approved' });
+        setPendingEvents(prev => prev.filter(event => event.id !== eventId));
+        toast({ title: 'Evento Aprobado', description: 'El evento ahora es visible para todos los usuarios.' });
+     } catch (error) {
+        console.error("Error approving event: ", error);
+        toast({ title: 'Error', description: 'No se pudo aprobar el evento.', variant: 'destructive' });
+     }
+  };
+  
+  const handleRejectEvent = async (eventId: string) => {
+      if (!db) return;
+      try {
+          const eventRef = doc(db, 'events', eventId);
+          await updateDoc(eventRef, { status: 'rejected' });
+          setPendingEvents(prev => prev.filter(event => event.id !== eventId));
+          toast({ title: 'Evento Rechazado', description: 'El evento ha sido rechazado.' });
+      } catch (error) {
+          console.error("Error rejecting event: ", error);
+          toast({ title: 'Error', description: 'No se pudo rechazar el evento.', variant: 'destructive' });
+      }
+  };
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Panel de Administrador</h1>
+        <h1 className="text-2xl font-bold">Panel de {userProfile.role === 'admin' ? 'Administrador' : 'Colaborador'}</h1>
         <Button onClick={signOut} variant="outline">Cerrar Sesión</Button>
       </div>
+      
+      {isAdmin && (
+        <Card>
+            <CardHeader>
+                <CardTitle>Eventos Pendientes de Aprobación</CardTitle>
+                <CardDescription>Revisa y aprueba los eventos enviados por los colaboradores.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {isFetchingEvents ? <Loader2 className="h-6 w-6 animate-spin" /> :
+                 pendingEvents.length > 0 ? (
+                    <div className="space-y-4">
+                        {pendingEvents.map(event => (
+                            <Card key={event.id} className="flex flex-col md:flex-row items-start gap-4 p-4">
+                                <Image src={event.imageUrl} alt={event.title} width={150} height={100} className="rounded-md object-cover" />
+                                <div className="flex-1">
+                                    <h3 className="font-bold">{event.title}</h3>
+                                    <p className="text-sm text-muted-foreground">{event.description}</p>
+                                    <p className="text-xs text-muted-foreground mt-2">{event.startDate} a las {event.time} en {event.location}</p>
+                                </div>
+                                <div className="flex gap-2 self-center md:self-end">
+                                    <Button onClick={() => handleApproveEvent(event.id)}>Aprobar</Button>
+                                    <Button variant="destructive" onClick={() => handleRejectEvent(event.id)}>Rechazar</Button>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                 ) : <p className="text-muted-foreground">No hay eventos pendientes de aprobación.</p>
+                }
+            </CardContent>
+        </Card>
+      )}
 
+      {(isAdmin || isCollaborator) && (
       <Card>
         <CardHeader>
           <CardTitle>Añadir Nuevo Evento</CardTitle>
-          <CardDescription>Completa el formulario para añadir un nuevo evento al calendario.</CardDescription>
+          <CardDescription>Completa el formulario para añadir un nuevo evento. {isCollaborator && "Será revisado por un administrador antes de publicarse."}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -141,7 +228,7 @@ export default function AdminDashboardPage() {
                             <FormItem>
                             <FormLabel>Fecha de Inicio (YYYY-MM-DD)</FormLabel>
                             <FormControl>
-                                <Input type="date" placeholder="2024-08-20" {...field} />
+                                <Input type="date" {...field} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
@@ -154,7 +241,7 @@ export default function AdminDashboardPage() {
                             <FormItem>
                             <FormLabel>Fecha de Fin (Opcional, YYYY-MM-DD)</FormLabel>
                             <FormControl>
-                                <Input type="date" placeholder="2024-08-24" {...field} />
+                                <Input type="date" {...field} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
@@ -191,12 +278,13 @@ export default function AdminDashboardPage() {
                  </div>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Añadir Evento
+                {isCollaborator ? 'Enviar a Aprobación' : 'Añadir y Publicar Evento'}
               </Button>
             </form>
           </Form>
         </CardContent>
       </Card>
+      )}
     </main>
   );
 }

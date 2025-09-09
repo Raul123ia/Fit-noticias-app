@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { collection, getDocs, orderBy, query, doc, getDoc } from 'firebase/firestore';
+import { collection, getDocs, orderBy, query, doc, getDoc, where } from 'firebase/firestore';
 import { useAuth } from './use-auth';
 import type { Event, NewsArticle, ImportantDate } from '@/lib/types';
 import { format, parseISO } from 'date-fns';
@@ -34,7 +34,8 @@ export function useEvents() {
     const fetchEvents = async () => {
       try {
         const eventsCollection = collection(db, 'events');
-        const q = query(eventsCollection, orderBy('startDate', 'asc'));
+        // Only fetch approved events for the public view
+        const q = query(eventsCollection, where('status', '==', 'approved'), orderBy('startDate', 'asc'));
         const eventSnapshot = await getDocs(q);
         const eventList = eventSnapshot.docs.map(doc => {
             const data = doc.data() as Event;
@@ -74,11 +75,16 @@ export function useEvent(id: string) {
                 const docSnap = await getDoc(docRef);
                 if (docSnap.exists()) {
                     const data = docSnap.data() as Event;
-                    setEvent({ 
-                        ...data, 
-                        id: docSnap.id,
-                        date: formatEventDate(data.startDate, data.endDate) 
-                    });
+                    // Only show the event if it's approved
+                    if (data.status === 'approved') {
+                        setEvent({ 
+                            ...data, 
+                            id: docSnap.id,
+                            date: formatEventDate(data.startDate, data.endDate) 
+                        });
+                    } else {
+                         setError(new Error("Event not found or not approved"));
+                    }
                 } else {
                     setError(new Error("Event not found"));
                 }

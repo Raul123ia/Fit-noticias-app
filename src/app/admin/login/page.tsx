@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 
 export default function AdminLoginPage() {
-  const [email, setEmail] = useState('admin@fit.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { signIn } = useAuth();
   const router = useRouter();
@@ -20,23 +20,18 @@ export default function AdminLoginPage() {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email !== 'admin@fit.com' || password !== 'admin12') {
-         toast({
-            title: 'Credenciales Inválidas',
-            description: 'Por favor, usa las credenciales de administrador.',
-            variant: 'destructive',
-        });
-        return;
-    }
+    // This login is a generic one now, role check will happen in the dashboard
     setIsLoading(true);
     try {
       await signIn(email, password);
+      // The auth context will redirect to the correct dashboard if the user has a role
+      // We push them to admin/dashboard, and the logic there will handle redirection if not authorized
       router.push('/admin/dashboard');
     } catch (error: any) {
       console.error(error);
       toast({
         title: 'Error al iniciar sesión',
-        description: 'Por favor, verifica tus credenciales. Si es la primera vez, el usuario admin se creará.',
+        description: 'Por favor, verifica tus credenciales.',
         variant: 'destructive',
       });
     } finally {
@@ -48,9 +43,9 @@ export default function AdminLoginPage() {
     <main className="flex flex-1 items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl">Admin Login</CardTitle>
+          <CardTitle className="text-2xl">Admin/Collaborator Login</CardTitle>
           <CardDescription>
-            Ingresa las credenciales de administrador para continuar.
+            Ingresa tus credenciales de administrador o colaborador para continuar.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -61,10 +56,11 @@ export default function AdminLoginPage() {
                 <Input
                   id="email"
                   type="email"
+                  placeholder="admin@fit.com"
                   required
                   value={email}
-                  readOnly
-                  className="bg-muted"
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={isLoading}
                 />
               </div>
               <div className="grid gap-2">
@@ -80,7 +76,7 @@ export default function AdminLoginPage() {
               </div>
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Iniciar Sesión como Admin
+                Iniciar Sesión
               </Button>
             </div>
           </form>
