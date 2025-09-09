@@ -1,13 +1,34 @@
+
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
-import { news, events, importantDates } from '@/lib/data';
+import { ArrowRight, Loader2 } from 'lucide-react';
+import { useNews, useEvents, useImportantDates } from '@/hooks/use-firestore';
 import NewsCard from '@/components/news-card';
 import EventCard from '@/components/event-card';
 import DateCard from '@/components/date-card';
 import WeeklyCalendar from '@/components/weekly-calendar';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardPage() {
+  const { news, loading: newsLoading } = useNews();
+  const { events, loading: eventsLoading } = useEvents();
+  const { importantDates, loading: datesLoading } = useImportantDates();
+
+  const loading = newsLoading || eventsLoading || datesLoading;
+
+  if (loading) {
+    return (
+        <main className="flex flex-1 flex-col gap-8 p-4 md:p-8">
+            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-24 w-full" />
+        </main>
+    );
+  }
+
   const recentNews = news.slice(0, 2);
   const upcomingEvents = events.slice(0, 2);
   const nextDate = importantDates[0];
@@ -24,7 +45,7 @@ export default function DashboardPage() {
             </Link>
           </Button>
         </div>
-        <WeeklyCalendar />
+        <WeeklyCalendar events={events} importantDates={importantDates} />
       </section>
 
       <section>

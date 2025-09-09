@@ -14,7 +14,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { collection, addDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 
 const eventSchema = z.object({
@@ -61,10 +61,14 @@ export default function AdminDashboardPage() {
   }
 
   const onSubmit = async (values: EventFormValues) => {
+    if (!db) {
+        toast({ title: 'Error', description: 'La base de datos no está disponible.', variant: 'destructive' });
+        return;
+    }
     try {
         const docRef = await addDoc(collection(db, 'events'), {
             ...values,
-            date: `${values.startDate}${values.endDate ? ` - ${values.endDate}` : ''}`, // For display
+            createdAt: serverTimestamp(),
         });
         toast({ title: '¡Éxito!', description: 'El evento ha sido creado.' });
         form.reset();
@@ -137,7 +141,7 @@ export default function AdminDashboardPage() {
                             <FormItem>
                             <FormLabel>Fecha de Inicio (YYYY-MM-DD)</FormLabel>
                             <FormControl>
-                                <Input placeholder="2024-08-20" {...field} />
+                                <Input type="date" placeholder="2024-08-20" {...field} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
@@ -148,9 +152,9 @@ export default function AdminDashboardPage() {
                         name="endDate"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Fecha de Fin (Opcional)</FormLabel>
+                            <FormLabel>Fecha de Fin (Opcional, YYYY-MM-DD)</FormLabel>
                             <FormControl>
-                                <Input placeholder="2024-08-24" {...field} />
+                                <Input type="date" placeholder="2024-08-24" {...field} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>

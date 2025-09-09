@@ -1,11 +1,11 @@
+
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { events, importantDates } from '@/lib/data';
-import { Clock, MapPin, Calendar as CalendarIcon, Milestone } from 'lucide-react';
+import type { Event, ImportantDate } from '@/lib/types';
 import { 
   startOfWeek, 
   addDays, 
@@ -18,15 +18,21 @@ import {
 } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
+import { Skeleton } from './ui/skeleton';
 
 function parseDate(dateString: string): Date {
     return parse(dateString, 'yyyy-MM-dd', new Date());
 }
 
-export default function WeeklyCalendar() {
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+interface WeeklyCalendarProps {
+    events: Event[];
+    importantDates: ImportantDate[];
+}
+
+export default function WeeklyCalendar({ events, importantDates }: WeeklyCalendarProps) {
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   
-  // Ensure this runs only on the client
+  // Ensure this runs only on the client to avoid hydration mismatch
   useEffect(() => {
     setSelectedDate(new Date());
   }, []);
@@ -38,7 +44,7 @@ export default function WeeklyCalendar() {
   }, []);
 
   const { allItemsByDate } = useMemo(() => {
-    const itemsMap = new Map<number, { events: any[], dates: any[] }>();
+    const itemsMap = new Map<number, { events: Event[], dates: ImportantDate[] }>();
     
     events.forEach(event => {
       const start = parseDate(event.startDate);
@@ -59,9 +65,13 @@ export default function WeeklyCalendar() {
     });
 
     return { allItemsByDate: itemsMap };
-  }, []);
+  }, [events, importantDates]);
 
-  const selectedItems = allItemsByDate.get(startOfDay(selectedDate).getTime()) || { events: [], dates: [] };
+  const selectedItems = selectedDate ? (allItemsByDate.get(startOfDay(selectedDate).getTime()) || { events: [], dates: [] }) : { events: [], dates: [] };
+
+  if (!selectedDate) {
+    return <Skeleton className="h-48 w-full" />
+  }
 
   return (
     <Card>

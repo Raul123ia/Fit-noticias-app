@@ -1,15 +1,47 @@
+
+'use client';
+
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { events } from '@/lib/data';
+import { useEvent } from '@/hooks/use-firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Calendar, Clock, MapPin, Users, Bookmark } from 'lucide-react';
+import { Calendar, Clock, MapPin, Users, Bookmark, Loader2 } from 'lucide-react';
 import EventAttendance from '@/components/event-attendance';
 import ReminderButton from '@/components/reminder-button';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function EventDetailPage({ params }: { params: { id: string } }) {
-  const event = events.find(e => e.id === params.id);
+  const { event, loading, error } = useEvent(params.id);
 
+  if (loading) {
+    return (
+        <main className="flex-1 bg-background py-8 md:py-12">
+            <div className="container mx-auto max-w-4xl px-4">
+                <Card className="overflow-hidden">
+                <Skeleton className="h-64 w-full md:h-96" />
+                <CardContent className="p-6 md:p-8">
+                    <Skeleton className="h-10 w-3/4 mb-4" />
+                    <div className="space-y-3 mb-6">
+                        <Skeleton className="h-5 w-1/2" />
+                        <Skeleton className="h-5 w-1/3" />
+                        <Skeleton className="h-5 w-1/3" />
+                    </div>
+                    <Skeleton className="h-24 w-full mb-8" />
+                    <Skeleton className="h-20 w-full" />
+                </CardContent>
+                </Card>
+            </div>
+        </main>
+    );
+  }
+
+  if (error) {
+    // This will trigger the not-found UI
+    notFound();
+  }
+  
   if (!event) {
+    // This can happen if the event is not found after loading
     notFound();
   }
 
