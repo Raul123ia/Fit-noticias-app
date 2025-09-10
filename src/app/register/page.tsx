@@ -37,7 +37,7 @@ export default function RegisterPage() {
     setIsLoading(true);
     try {
       await signUp(email, password, displayName, career);
-      router.push('/dashboard');
+      router.push('/');
       toast({
         title: '¡Bienvenido!',
         description: 'Tu cuenta ha sido creada exitosamente.',
