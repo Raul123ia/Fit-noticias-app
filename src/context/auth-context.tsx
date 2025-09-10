@@ -1,12 +1,12 @@
 
 'use client';
 import { createContext, useState, useEffect, ReactNode, useMemo } from 'react';
-import { User, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
+import { User, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut as firebaseSignOut, updateProfile } from 'firebase/auth';
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter } from 'next/navigation';
-import type { UserProfile } from '@/lib/types';
+import type { UserProfile, Career } from '@/lib/types';
 
 
 interface AuthContextType {
@@ -14,7 +14,7 @@ interface AuthContextType {
   userProfile: UserProfile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<any>;
-  signUp: (email: string, password: string) => Promise<any>;
+  signUp: (email: string, password: string, displayName: string, career: Career) => Promise<any>;
   signOut: () => Promise<void>;
   db: typeof db;
 }
@@ -44,26 +44,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setLoading(true);
       if (user) {
         setUser(user);
-        // Fetch user profile from Firestore
         const userDocRef = doc(db, "users", user.uid);
         const docSnap = await getDoc(userDocRef);
         if (docSnap.exists()) {
           setUserProfile(docSnap.data() as UserProfile);
         } else {
-          // This case might happen if a user is created in Firebase Auth but not in Firestore
-          // Or for the hardcoded admin user.
-          if (user.email === 'admin@fit.com') {
-             const adminProfile: UserProfile = {
-                uid: user.uid,
-                email: user.email!,
-                role: 'admin',
-                createdAt: serverTimestamp(),
-              };
-             await setDoc(userDocRef, adminProfile);
-             setUserProfile(adminProfile);
-          } else {
-             setUserProfile(null); // Or a default profile
-          }
+          // Fallback for users that might exist in Auth but not Firestore
+          setUserProfile(null);
         }
       } else {
         setUser(null);
@@ -78,19 +65,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (email: string, password: string, displayName: string, career: Career) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
+    
+    // Update Firebase Auth profile
+    await updateProfile(user, { displayName });
+
     // Create a user document in Firestore
     const userDocRef = doc(db, "users", user.uid);
     const newUserProfile: UserProfile = {
         uid: user.uid,
         email: user.email!,
+        displayName,
+        career,
         role: 'user', // Default role for new sign-ups
         createdAt: serverTimestamp(),
     };
     await setDoc(userDocRef, newUserProfile);
+    
+    // Update local state
+    setUser(user);
     setUserProfile(newUserProfile);
+
     return userCredential;
   };
 

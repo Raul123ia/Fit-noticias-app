@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -28,7 +29,7 @@ const links = [
 
 export default function Header() {
   const pathname = usePathname();
-  const { user, signOut, loading } = useAuth();
+  const { user, userProfile, signOut, loading } = useAuth();
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 justify-between">
@@ -62,8 +63,8 @@ export default function Header() {
           </Button>
         </SheetTrigger>
         <SheetContent side="left">
-          <SheetHeader className="sr-only">
-            <SheetTitle>Menú Principal</SheetTitle>
+          <SheetHeader>
+            <SheetTitle className="sr-only">Menú Principal</SheetTitle>
           </SheetHeader>
           <nav className="grid gap-6 text-lg font-medium">
             <Link href="/dashboard" className="flex items-center gap-2 text-lg font-semibold">
@@ -98,15 +99,15 @@ export default function Header() {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src={user.photoURL || undefined} alt={user.displayName || user.email || ''} />
-                  <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
+                  <AvatarImage src={user.photoURL || undefined} alt={userProfile?.displayName || user.email || ''} />
+                  <AvatarFallback>{userProfile?.displayName?.[0].toUpperCase() || user.email?.[0].toUpperCase()}</AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" align="end" forceMount>
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">{user.displayName || 'Usuario'}</p>
+                  <p className="text-sm font-medium leading-none">{userProfile?.displayName || 'Usuario'}</p>
                   <p className="text-xs leading-none text-muted-foreground">
                     {user.email}
                   </p>

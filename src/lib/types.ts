@@ -3,9 +3,13 @@ import { Timestamp } from "firebase/firestore";
 
 export type UserRole = 'admin' | 'collaborator' | 'user';
 
+export type Career = 'sistemas' | 'negocios' | 'industrial' | 'civil';
+
 export interface UserProfile {
   uid: string;
   email: string;
+  displayName: string;
+  career: Career;
   role: UserRole;
   createdAt: Timestamp;
 }

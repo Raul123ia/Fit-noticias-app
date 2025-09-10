@@ -1,3 +1,4 @@
+
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -7,13 +8,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import type { Career } from '@/lib/types';
 
 export default function RegisterPage() {
+  const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [career, setCareer] = useState<Career | ''>('');
   const { signUp } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
@@ -22,16 +27,16 @@ export default function RegisterPage() {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
-      toast({
-        title: 'Error',
-        description: 'Las contraseñas no coinciden.',
-        variant: 'destructive',
-      });
+      toast({ title: 'Error', description: 'Las contraseñas no coinciden.', variant: 'destructive' });
+      return;
+    }
+    if (!career) {
+      toast({ title: 'Error', description: 'Por favor, selecciona tu carrera.', variant: 'destructive' });
       return;
     }
     setIsLoading(true);
     try {
-      await signUp(email, password);
+      await signUp(email, password, displayName, career);
       router.push('/dashboard');
       toast({
         title: '¡Bienvenido!',
@@ -45,11 +50,7 @@ export default function RegisterPage() {
       } else if (error.code === 'auth/weak-password') {
         description = 'La contraseña debe tener al menos 6 caracteres.';
       }
-      toast({
-        title: 'Error al registrarse',
-        description,
-        variant: 'destructive',
-      });
+      toast({ title: 'Error al registrarse', description, variant: 'destructive' });
     } finally {
       setIsLoading(false);
     }
@@ -67,6 +68,17 @@ export default function RegisterPage() {
         <CardContent>
           <form onSubmit={handleSignUp}>
             <div className="grid gap-4">
+               <div className="grid gap-2">
+                <Label htmlFor="displayName">Nombre Completo</Label>
+                <Input
+                  id="displayName"
+                  placeholder="Juan Pérez"
+                  required
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  disabled={isLoading}
+                />
+              </div>
               <div className="grid gap-2">
                 <Label htmlFor="email">Correo Electrónico</Label>
                 <Input
@@ -78,6 +90,20 @@ export default function RegisterPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={isLoading}
                 />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="career">Carrera</Label>
+                <Select onValueChange={(value) => setCareer(value as Career)} value={career} disabled={isLoading}>
+                    <SelectTrigger id="career">
+                        <SelectValue placeholder="Selecciona tu carrera" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="sistemas">Ingeniería de Sistemas Computacionales</SelectItem>
+                        <SelectItem value="negocios">Ingeniería en Negocios y Gestión Empresarial</SelectItem>
+                        <SelectItem value="industrial">Ingeniería Industrial</SelectItem>
+                        <SelectItem value="civil">Ingeniería Civil</SelectItem>
+                    </SelectContent>
+                </Select>
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="password">Contraseña</Label>
