@@ -1,29 +1,27 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can only read and write to their own user document.
+    // Users can get their own document, and create/update/delete their own document.
     match /users/{userId} {
-      allow read, create: if request.auth != null && request.auth.uid == userId;
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow create, update, delete: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Anyone can read approved events.
-    // Admins/Collaborators can create events. Authenticated users can update (for attendance).
+    // Allow reading approved events for any user.
+    // Allow admins/collaborators to create events.
+    // Allow admins to update (approve/reject) events.
     match /events/{eventId} {
       allow read: if resource.data.status == 'approved';
-      allow create: if request.auth != null;
-      allow update: if request.auth != null;
+      allow create: if request.auth != null && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'collaborator');
+      allow update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Anyone can read news and important dates.
-    // In a real scenario, you'd restrict write access to admins.
+    // Allow public read for news and important dates
     match /news/{newsId} {
       allow read: if true;
-      allow create, update, delete: if request.auth != null; // For now, allow any authenticated user
     }
-
     match /importantDates/{dateId} {
-        allow read: if true;
-        allow create, update, delete: if request.auth != null; // For now, allow any authenticated user
+      allow read: if true;
     }
   }
 }
