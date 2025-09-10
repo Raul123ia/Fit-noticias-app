@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can create, read, and update their own profile.
+    match /users/{userId} {
+      allow get, update, delete: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null;
+    }
+
+    // Events can be read by anyone if approved.
+    // They can only be created/updated by admins or collaborators.
+    match /events/{eventId} {
+      allow read: if resource.data.status == 'approved';
+      allow create: if request.auth != null && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'collaborator');
+      allow update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // News and Important Dates are public for everyone.
+    match /news/{newsId} {
+      allow read: if true;
+    }
+
+    match /importantDates/{dateId} {
+      allow read: if true;
+    }
+  }
+}
