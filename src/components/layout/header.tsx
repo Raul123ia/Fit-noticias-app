@@ -2,7 +2,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Newspaper, Calendar as CalendarIcon, Milestone, Bookmark, LogOut, User as UserIcon } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Calendar as CalendarIcon, Milestone, Bookmark, LogOut, User as UserIcon, Shield } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Menu } from 'lucide-react';
@@ -30,6 +30,8 @@ const links = [
 export default function Header() {
   const pathname = usePathname();
   const { user, userProfile, signOut, loading } = useAuth();
+  const isAdminOrCollaborator = userProfile?.role === 'admin' || userProfile?.role === 'collaborator';
+
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 justify-between">
@@ -54,6 +56,17 @@ export default function Header() {
             {link.label}
           </Link>
         ))}
+        {isAdminOrCollaborator && (
+            <Link
+                href="/admin/dashboard"
+                className={cn(
+                'transition-colors hover:text-foreground',
+                pathname.startsWith('/admin') ? 'text-foreground' : 'text-muted-foreground'
+                )}
+            >
+                Admin
+            </Link>
+        )}
       </nav>
       <Sheet>
         <SheetTrigger asChild>
@@ -87,6 +100,17 @@ export default function Header() {
                 {link.label}
               </Link>
             ))}
+             {isAdminOrCollaborator && (
+                <Link
+                    href="/admin/dashboard"
+                    className={cn(
+                    'hover:text-foreground',
+                    pathname.startsWith('/admin') ? 'text-foreground' : 'text-muted-foreground'
+                    )}
+                >
+                    Admin
+                </Link>
+            )}
           </nav>
         </SheetContent>
       </Sheet>
@@ -114,6 +138,14 @@ export default function Header() {
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
+               {isAdminOrCollaborator && (
+                <DropdownMenuItem asChild>
+                  <Link href="/admin/dashboard">
+                    <Shield className="mr-2 h-4 w-4" />
+                    <span>Panel de Admin</span>
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={signOut}>
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Cerrar sesión</span>
