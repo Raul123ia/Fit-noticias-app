@@ -1,33 +1,35 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can only read and write their own profile
+    // Rules for the users collection
     match /users/{userId} {
-      // Allow user to get their own document
-      allow get: if request.auth != null && request.auth.uid == userId;
-      // Allow admins to read, write, and delete any user document
-      allow list, update, delete, create: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-      // New users can create their own profile
+      // Admins can read, write, and delete any user document
+      allow read, write: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+
+      // Non-admin users can only get/update their own document and create a new one
+      allow get, update: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null;
+
+       // Non-admins cannot delete their own account from the users page
+      allow delete: if false;
     }
 
     // Allow reading approved events, news, and important dates for any user
     match /events/{eventId} {
       allow read: if resource.data.status == 'approved';
       allow create: if request.auth != null && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'collaborator');
-      allow update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      allow update, delete: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
     match /news/{newsId} {
       allow read: if true; // Publicly readable
+      allow write, delete: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
     match /importantDates/{dateId} {
       allow read: if true; // Publicly readable
+       allow write, delete: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
   }
 }
-
-    
