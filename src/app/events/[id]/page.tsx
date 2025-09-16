@@ -12,8 +12,7 @@ import ReminderButton from '@/components/reminder-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import EventAttendeesList from '@/components/event-attendees-list';
 
-export default function EventDetailPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function EventDetailPage({ params: { id } }: { params: { id: string } }) {
   const { event, loading, error } = useEvent(id);
   const { userProfile } = useAuth();
 

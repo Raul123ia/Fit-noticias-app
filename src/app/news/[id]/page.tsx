@@ -6,8 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import ReminderButton from '@/components/reminder-button';
 
-export default function NewsDetailPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function NewsDetailPage({ params: { id } }: { params: { id: string } }) {
   const article = news.find(n => n.id === id);
 
   if (!article) {
