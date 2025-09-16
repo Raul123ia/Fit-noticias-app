@@ -1,20 +1,26 @@
+
 'use client';
 
 import { useSavedItems } from '@/hooks/use-saved-items';
 import { useEventAttendance } from '@/hooks/use-event-attendance';
-import { news, events, importantDates } from '@/lib/data';
+import { useNews, useEvents, useImportantDates } from '@/hooks/use-firestore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import NewsCard from './news-card';
 import EventCard from './event-card';
 import DateCard from './date-card';
-import { Bookmark, CheckCircle } from 'lucide-react';
+import { Bookmark, CheckCircle, Loader2 } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
 import { Separator } from './ui/separator';
 
 export default function SavedItemsList() {
   const { savedIds, isLoaded: savedItemsLoaded } = useSavedItems();
   const { attendingIds, isLoaded: attendanceLoaded } = useEventAttendance();
-  const isLoaded = savedItemsLoaded && attendanceLoaded;
+  
+  const { news, loading: newsLoading } = useNews();
+  const { events, loading: eventsLoading } = useEvents();
+  const { importantDates, loading: datesLoading } = useImportantDates();
+
+  const isLoaded = savedItemsLoaded && attendanceLoaded && !newsLoading && !eventsLoading && !datesLoading;
 
   const savedNews = news.filter(item => savedIds.includes(item.id));
   const savedDates = importantDates.filter(item => savedIds.includes(item.id));
@@ -27,13 +33,8 @@ export default function SavedItemsList() {
   
   if (!isLoaded) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-10 w-full" />
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <Skeleton className="h-80 w-full" />
-          <Skeleton className="h-80 w-full" />
-          <Skeleton className="h-80 w-full" />
-        </div>
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="h-10 w-10 animate-spin" />
       </div>
     );
   }

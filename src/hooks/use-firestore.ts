@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { collection, getDocs, orderBy, query, doc, getDoc, where } from 'firebase/firestore';
+import { collection, getDocs, orderBy, query, doc, getDoc, where, Timestamp } from 'firebase/firestore';
 import { useAuth } from './use-auth';
 import type { Event, NewsArticle, ImportantDate } from '@/lib/types';
 import { format, parseISO } from 'date-fns';
@@ -150,10 +150,6 @@ export function useEvent(id: string) {
     return { event, loading, error };
 }
 
-
-// Similar hooks for News and Important Dates can be created.
-// For now, we will create them to complete the data migration.
-
 export function useNews() {
   const { db } = useAuth();
   const [news, setNews] = useState<NewsArticle[]>([]);
@@ -168,11 +164,11 @@ export function useNews() {
         const q = query(newsCollection, orderBy('createdAt', 'desc'));
         const newsSnapshot = await getDocs(q);
         const newsList = newsSnapshot.docs.map(doc => {
-            const data = doc.data() as Omit<NewsArticle, 'id' | 'date'>;
+            const data = doc.data() as { createdAt: Timestamp } & Omit<NewsArticle, 'id' | 'date'>;
             return {
                 ...data,
                 id: doc.id,
-                date: format(data.createdAt.toDate(), "d 'de' MMMM, yyyy", { locale: es }),
+                date: data.createdAt ? format(data.createdAt.toDate(), "d 'de' MMMM, yyyy", { locale: es }) : 'Fecha no disponible',
             } as NewsArticle;
         });
         setNews(newsList);
@@ -186,6 +182,43 @@ export function useNews() {
     fetchNews();
   }, [db]);
   return { news, loading, error };
+}
+
+export function useNewsArticle(id: string) {
+    const { db } = useAuth();
+    const [article, setArticle] = useState<NewsArticle | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<Error | null>(null);
+
+    useEffect(() => {
+        if (!db || !id) return;
+
+        const fetchArticle = async () => {
+            try {
+                const docRef = doc(db, 'news', id);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data() as { createdAt: Timestamp } & Omit<NewsArticle, 'id' | 'date'>;
+                    setArticle({ 
+                        ...data,
+                        id: docSnap.id,
+                        date: data.createdAt ? format(data.createdAt.toDate(), "d 'de' MMMM, yyyy", { locale: es }) : 'Fecha no disponible',
+                    } as NewsArticle);
+                } else {
+                    setError(new Error("News article not found"));
+                }
+            } catch (err: any) {
+                setError(err);
+                console.error("Error fetching news article:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchArticle();
+    }, [db, id]);
+
+    return { article, loading, error };
 }
 
 
@@ -222,5 +255,3 @@ export function useImportantDates() {
     }, [db]);
     return { importantDates: dates, loading, error };
 }
-
-    

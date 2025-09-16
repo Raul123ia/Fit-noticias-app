@@ -1,60 +1,72 @@
 
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+  
+    // Helper function to check if the user is an admin
     function isAdmin() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
-    
-    function isCollaborator() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'collaborator';
-    }
-    
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
 
+    // Rules for the 'users' collection
     match /users/{userId} {
-      // Admins can read, write, and delete any user profile
-      allow read, write, delete: if isAdmin();
+      // Anyone can create their own user profile document upon signup
+      allow create: if request.auth != null && request.auth.uid == userId;
       
-      // Users can read any profile (for display names, etc.)
-      allow get: if request.auth != null;
-      allow list: if request.auth != null;
+      // Users can only read their own profile
+      // Admins can read any user profile
+      allow get: if request.auth != null && (request.auth.uid == userId || isAdmin());
       
-      // Users can only create or update their own profile
-      allow create, update: if isOwner(userId);
+      // Users can only update their own profile
+      // Admins can update any user profile
+      allow update: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      
+      // Only admins can delete user profiles (from Firestore)
+      allow delete: if isAdmin();
     }
-
+    
+    // Rules for the 'events' collection
     match /events/{eventId} {
-      // Admins can do anything
-      allow read, write, create, delete: if isAdmin();
+      // Any authenticated user can create an event (it will be pending)
+      // Admins can create events directly (they will be approved)
+      allow create: if request.auth != null;
       
-      // Collaborators can create events
-      allow create: if isCollaborator();
+      // Anyone can read an event if its status is 'approved'
+      // Admins can read any event regardless of status
+      allow get: if resource.data.status == 'approved' || isAdmin();
+      
+      // Only admins or collaborators can update events
+      allow update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'collaborator'];
+      
+      // Only admins can delete events
+      allow delete: if isAdmin();
 
-      // Any authenticated user can read approved events
-      allow get: if request.auth != null && resource.data.status == 'approved';
-      allow list: if request.auth != null; // For queries, filtered on client-side
+      // Rules for the 'attendees' subcollection
+      match /attendees/{userId} {
+        // A user can confirm their own attendance (create their own document)
+        allow create: if request.auth != null && request.auth.uid == userId;
+        // A user can cancel their own attendance (delete their own document)
+        allow delete: if request.auth != null && request.auth.uid == userId;
+        // Only admins can read the list of attendees
+        allow list, get: if isAdmin();
+      }
     }
     
-    match /events/{eventId}/attendees/{userId} {
-        // Any authenticated user can confirm/remove their own attendance
-        allow create, delete: if isOwner(userId);
-
-        // Admins can read the list of attendees
-        allow get, list: if isAdmin();
+    // Rules for the 'news' collection
+    match /news/{newsId} {
+        // Anyone can read news
+        allow get, list: if true;
+        // Only admins can create, update, or delete news
+        allow create, update, delete: if isAdmin();
     }
-    
-    match /{document=**} {
-      // Fallback for other collections. For now, we allow read for authenticated users.
-      // You should tighten these rules for production.
-      allow read: if request.auth != null;
-      // Deny writes by default
-      allow write: if false;
+
+    // Rules for the 'importantDates' collection (assuming read-only for users)
+    match /importantDates/{dateId} {
+        // Everyone can read important dates
+        allow get, list: if true;
+        // Consider allowing admins to write/update in the future
+        allow write: if isAdmin();
     }
   }
 }
-
-    
