@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { collection, getDocs, orderBy, query, doc, getDoc, where } from 'firebase/firestore';
 import { useAuth } from './use-auth';
 import type { Event, NewsArticle, ImportantDate } from '@/lib/types';
@@ -9,16 +9,22 @@ import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 
 function formatEventDate(startDate: string, endDate?: string): string {
-    const start = parseISO(startDate);
-    if (endDate) {
-        const end = parseISO(endDate);
-        if (format(start, 'MM') === format(end, 'MM')) {
-            return `${format(start, 'dd')} - ${format(end, 'dd \'de\' MMMM, yyyy', { locale: es })}`;
-        } else {
-            return `${format(start, 'd \'de\' MMMM')} - ${format(end, 'd \'de\' MMMM, yyyy', { locale: es })}`;
+    if (!startDate) return 'Fecha no especificada';
+    try {
+        const start = parseISO(startDate);
+        if (endDate) {
+            const end = parseISO(endDate);
+            if (format(start, 'MM') === format(end, 'MM')) {
+                return `${format(start, 'dd')} - ${format(end, 'dd \'de\' MMMM, yyyy', { locale: es })}`;
+            } else {
+                return `${format(start, 'd \'de\' MMMM')} - ${format(end, 'd \'de\' MMMM, yyyy', { locale: es })}`;
+            }
         }
+        return format(start, 'd \'de\' MMMM, yyyy', { locale: es });
+    } catch (error) {
+        console.error("Error formatting date:", startDate, endDate, error);
+        return 'Fecha inválida';
     }
-    return format(start, 'd \'de\' MMMM, yyyy', { locale: es });
 }
 
 
@@ -59,6 +65,48 @@ export function useEvents() {
 
   return { events, loading, error };
 }
+
+export function useAllEvents() {
+  const { db, userProfile } = useAuth();
+  const [events, setEvents] = useState<Event[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const fetchAllEvents = useCallback(async () => {
+    if (!db || userProfile?.role !== 'admin') {
+        setLoading(false);
+        return;
+    };
+    
+    setLoading(true);
+    try {
+      const eventsCollection = collection(db, 'events');
+      const q = query(eventsCollection, orderBy('startDate', 'desc'));
+      const eventSnapshot = await getDocs(q);
+      const eventList = eventSnapshot.docs.map(doc => {
+          const data = doc.data() as Event;
+          return { 
+              ...data, 
+              id: doc.id,
+              date: formatEventDate(data.startDate, data.endDate),
+          };
+      });
+      setEvents(eventList);
+    } catch (err: any) {
+      setError(err);
+      console.error("Error fetching all events:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [db, userProfile]);
+
+  useEffect(() => {
+    fetchAllEvents();
+  }, [fetchAllEvents]);
+
+  return { allEvents: events, loading, error, refetch: fetchAllEvents };
+}
+
 
 export function useEvent(id: string) {
     const { db } = useAuth();
@@ -174,3 +222,5 @@ export function useImportantDates() {
     }, [db]);
     return { importantDates: dates, loading, error };
 }
+
+    

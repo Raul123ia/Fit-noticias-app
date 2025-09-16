@@ -1,50 +1,60 @@
-rules_version = '2';
 
+rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Users collection
-    match /users/{userId} {
-      // Allow user to read, update, delete their own profile
-      allow get, update, delete: if request.auth != null && request.auth.uid == userId;
-      // Allow any authenticated user to create their own profile
-      allow create: if request.auth != null;
-
-      // Allow admins to do anything with any user profile
-      allow read, write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // Events collection
-    match /events/{eventId} {
-      // Any authenticated user can read approved events
-      allow get: if request.auth != null && resource.data.status == 'approved';
-      // Admins and collaborators can list all events for the admin panel
-      allow list: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'collaborator'];
-      // Allow admins to create/update/delete any event
-      allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-      // Allow collaborators to create events (will have 'pending' status)
-      allow create: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'collaborator';
-      
-      // Attendees subcollection
-      match /attendees/{userId} {
-        // Allow a user to confirm/remove their own attendance
-        allow create, delete: if request.auth != null && request.auth.uid == userId;
-        // Admins can read the list of all attendees for an event
-        allow read: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-      }
+    
+    function isAdmin() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
     
-    // News & Important Dates collections can be read by any authenticated user
-    match /news/{newsId} {
-        allow read: if request.auth != null;
+    function isCollaborator() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'collaborator';
     }
-    match /importantDates/{dateId} {
-        allow read: if request.auth != null;
+    
+    function isOwner(userId) {
+      return request.auth.uid == userId;
     }
 
-    // Fallback security rule
+    match /users/{userId} {
+      // Admins can read, write, and delete any user profile
+      allow read, write, delete: if isAdmin();
+      
+      // Users can read any profile (for display names, etc.)
+      allow get: if request.auth != null;
+      allow list: if request.auth != null;
+      
+      // Users can only create or update their own profile
+      allow create, update: if isOwner(userId);
+    }
+
+    match /events/{eventId} {
+      // Admins can do anything
+      allow read, write, create, delete: if isAdmin();
+      
+      // Collaborators can create events
+      allow create: if isCollaborator();
+
+      // Any authenticated user can read approved events
+      allow get: if request.auth != null && resource.data.status == 'approved';
+      allow list: if request.auth != null; // For queries, filtered on client-side
+    }
+    
+    match /events/{eventId}/attendees/{userId} {
+        // Any authenticated user can confirm/remove their own attendance
+        allow create, delete: if isOwner(userId);
+
+        // Admins can read the list of attendees
+        allow get, list: if isAdmin();
+    }
+    
     match /{document=**} {
-      allow read, write: if false;
+      // Fallback for other collections. For now, we allow read for authenticated users.
+      // You should tighten these rules for production.
+      allow read: if request.auth != null;
+      // Deny writes by default
+      allow write: if false;
     }
   }
 }
+
+    

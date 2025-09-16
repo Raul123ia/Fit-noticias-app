@@ -10,14 +10,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Users } from 'lucide-react';
+import { Loader2, Users, Edit, Trash2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { collection, addDoc, serverTimestamp, where, query, getDocs, doc, updateDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, where, query, getDocs, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import type { Event } from '@/lib/types';
 import Image from 'next/image';
+import { useAllEvents } from '@/hooks/use-firestore';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const eventSchema = z.object({
   title: z.string().min(5, 'El título es muy corto'),
@@ -28,6 +32,7 @@ const eventSchema = z.object({
   time: z.string().min(1, 'La hora es requerida'),
   location: z.string().min(3, 'La ubicación es muy corta'),
   attendees: z.coerce.number().min(0).optional().default(0),
+  status: z.enum(['pending', 'approved', 'rejected']).optional(),
 });
 
 type EventFormValues = z.infer<typeof eventSchema>;
@@ -38,6 +43,11 @@ export default function AdminDashboardPage() {
   const { toast } = useToast();
   const [pendingEvents, setPendingEvents] = useState<Event[]>([]);
   const [isFetchingEvents, setIsFetchingEvents] = useState(true);
+  
+  const { allEvents, loading: allEventsLoading, refetch: refetchAllEvents } = useAllEvents();
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+
 
   const isAdmin = userProfile?.role === 'admin';
   const isCollaborator = userProfile?.role === 'collaborator';
@@ -56,16 +66,8 @@ export default function AdminDashboardPage() {
     }
   });
 
-  useEffect(() => {
-    if (!loading && (!isAdmin && !isCollaborator)) {
-      toast({ title: 'Acceso Denegado', description: 'No tienes permiso para ver esta página.', variant: 'destructive' });
-      router.push('/login');
-    }
-  }, [user, userProfile, loading, router, toast, isAdmin, isCollaborator]);
-  
-  useEffect(() => {
+  const fetchPendingEvents = async () => {
     if (isAdmin && db) {
-      const fetchPendingEvents = async () => {
         setIsFetchingEvents(true);
         try {
           const eventsCollection = collection(db, 'events');
@@ -79,9 +81,18 @@ export default function AdminDashboardPage() {
         } finally {
           setIsFetchingEvents(false);
         }
-      };
-      fetchPendingEvents();
     }
+  };
+
+  useEffect(() => {
+    if (!loading && (!isAdmin && !isCollaborator)) {
+      toast({ title: 'Acceso Denegado', description: 'No tienes permiso para ver esta página.', variant: 'destructive' });
+      router.push('/login');
+    }
+  }, [user, userProfile, loading, router, toast, isAdmin, isCollaborator]);
+  
+  useEffect(() => {
+    fetchPendingEvents();
   }, [isAdmin, db, toast]);
 
 
@@ -103,18 +114,69 @@ export default function AdminDashboardPage() {
         });
         toast({ title: '¡Éxito!', description: userProfile?.role === 'admin' ? 'El evento ha sido creado y publicado.' : 'El evento ha sido enviado para aprobación.' });
         form.reset();
+        fetchPendingEvents();
+        refetchAllEvents();
     } catch (error) {
         console.error("Error adding document: ", error);
         toast({ title: 'Error', description: 'No se pudo crear el evento.', variant: 'destructive' });
     }
   };
+  
+  const handleEditEvent = (event: Event) => {
+    setSelectedEvent(event);
+    setIsEditDialogOpen(true);
+  };
+  
+  const handleUpdateEvent = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!db || !selectedEvent) return;
+
+    const values = {
+        title: e.currentTarget.title.value,
+        description: e.currentTarget.description.value,
+        imageUrl: e.currentTarget.imageUrl.value,
+        startDate: e.currentTarget.startDate.value,
+        endDate: e.currentTarget.endDate.value,
+        time: e.currentTarget.time.value,
+        location: e.currentTarget.location.value,
+        status: e.currentTarget.status.value as 'pending' | 'approved' | 'rejected',
+    };
+
+    try {
+        const eventRef = doc(db, 'events', selectedEvent.id);
+        await updateDoc(eventRef, values);
+        toast({ title: 'Evento Actualizado', description: 'El evento ha sido actualizado correctamente.' });
+        setIsEditDialogOpen(false);
+        fetchPendingEvents();
+        refetchAllEvents();
+    } catch (error) {
+        console.error("Error updating event: ", error);
+        toast({ title: 'Error', description: 'No se pudo actualizar el evento.', variant: 'destructive' });
+    }
+  };
+
+  const handleDeleteEvent = async (eventId: string) => {
+    if (!db || !isAdmin) return;
+    try {
+        const eventRef = doc(db, 'events', eventId);
+        await deleteDoc(eventRef);
+        toast({ title: 'Evento Eliminado', description: 'El evento ha sido eliminado permanentemente.' });
+        fetchPendingEvents();
+        refetchAllEvents();
+    } catch (error) {
+        console.error("Error deleting event: ", error);
+        toast({ title: 'Error', description: 'No se pudo eliminar el evento.', variant: 'destructive' });
+    }
+  };
+
 
   const handleApproveEvent = async (eventId: string) => {
      if (!db) return;
      try {
         const eventRef = doc(db, 'events', eventId);
         await updateDoc(eventRef, { status: 'approved' });
-        setPendingEvents(prev => prev.filter(event => event.id !== eventId));
+        fetchPendingEvents();
+        refetchAllEvents();
         toast({ title: 'Evento Aprobado', description: 'El evento ahora es visible para todos los usuarios.' });
      } catch (error) {
         console.error("Error approving event: ", error);
@@ -127,7 +189,8 @@ export default function AdminDashboardPage() {
       try {
           const eventRef = doc(db, 'events', eventId);
           await updateDoc(eventRef, { status: 'rejected' });
-          setPendingEvents(prev => prev.filter(event => event.id !== eventId));
+          fetchPendingEvents();
+          refetchAllEvents();
           toast({ title: 'Evento Rechazado', description: 'El evento ha sido rechazado.' });
       } catch (error) {
           console.error("Error rejecting event: ", error);
@@ -152,45 +215,12 @@ export default function AdminDashboardPage() {
                 <CardContent>
                     <div className="text-2xl font-bold">Usuarios</div>
                     <p className="text-xs text-muted-foreground">Ver y gestionar roles de usuarios</p>
-                </CardContent>
-                <CardContent>
-                   <Button asChild>
+                    <Button asChild className="mt-4">
                      <Link href="/admin/users">Ir al Panel de Usuarios</Link>
                    </Button>
                 </CardContent>
             </Card>
         </div>
-      )}
-
-      {isAdmin && (
-        <Card>
-            <CardHeader>
-                <CardTitle>Eventos Pendientes de Aprobación</CardTitle>
-                <CardDescription>Revisa y aprueba los eventos enviados por los colaboradores.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                {isFetchingEvents ? <Loader2 className="h-6 w-6 animate-spin" /> :
-                 pendingEvents.length > 0 ? (
-                    <div className="space-y-4">
-                        {pendingEvents.map(event => (
-                            <Card key={event.id} className="flex flex-col md:flex-row items-start gap-4 p-4">
-                                <Image src={event.imageUrl} alt={event.title} width={150} height={100} className="rounded-md object-cover" />
-                                <div className="flex-1">
-                                    <h3 className="font-bold">{event.title}</h3>
-                                    <p className="text-sm text-muted-foreground">{event.description}</p>
-                                    <p className="text-xs text-muted-foreground mt-2">{event.startDate} a las {event.time} en {event.location}</p>
-                                </div>
-                                <div className="flex gap-2 self-center md:self-end">
-                                    <Button onClick={() => handleApproveEvent(event.id)}>Aprobar</Button>
-                                    <Button variant="destructive" onClick={() => handleRejectEvent(event.id)}>Rechazar</Button>
-                                </div>
-                            </Card>
-                        ))}
-                    </div>
-                 ) : <p className="text-muted-foreground">No hay eventos pendientes de aprobación.</p>
-                }
-            </CardContent>
-        </Card>
       )}
 
       {(isAdmin || isCollaborator) && (
@@ -306,6 +336,157 @@ export default function AdminDashboardPage() {
         </CardContent>
       </Card>
       )}
+
+      {isAdmin && (
+        <Card>
+            <CardHeader>
+                <CardTitle>Eventos Pendientes de Aprobación</CardTitle>
+                <CardDescription>Revisa y aprueba los eventos enviados por los colaboradores.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {isFetchingEvents ? <Loader2 className="h-6 w-6 animate-spin" /> :
+                 pendingEvents.length > 0 ? (
+                    <div className="space-y-4">
+                        {pendingEvents.map(event => (
+                            <Card key={event.id} className="flex flex-col md:flex-row items-start gap-4 p-4">
+                                <Image src={event.imageUrl} alt={event.title} width={150} height={100} className="rounded-md object-cover" />
+                                <div className="flex-1">
+                                    <h3 className="font-bold">{event.title}</h3>
+                                    <p className="text-sm text-muted-foreground">{event.description}</p>
+                                    <p className="text-xs text-muted-foreground mt-2">{event.startDate} a las {event.time} en {event.location}</p>
+                                </div>
+                                <div className="flex gap-2 self-center md:self-end">
+                                    <Button onClick={() => handleApproveEvent(event.id)}>Aprobar</Button>
+                                    <Button variant="destructive" onClick={() => handleRejectEvent(event.id)}>Rechazar</Button>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                 ) : <p className="text-muted-foreground">No hay eventos pendientes de aprobación.</p>
+                }
+            </CardContent>
+        </Card>
+      )}
+
+      {isAdmin && (
+        <Card>
+            <CardHeader>
+                <CardTitle>Gestionar Todos los Eventos</CardTitle>
+                <CardDescription>Edita o elimina cualquier evento del sistema.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {allEventsLoading ? <Loader2 className="h-6 w-6 animate-spin" /> :
+                 allEvents.length > 0 ? (
+                    <div className="space-y-4">
+                        {allEvents.map(event => (
+                            <Card key={event.id} className="flex flex-col md:flex-row items-start gap-4 p-4">
+                                <Image src={event.imageUrl} alt={event.title} width={150} height={100} className="rounded-md object-cover" />
+                                <div className="flex-1">
+                                    <h3 className="font-bold">{event.title}</h3>
+                                    <p className="text-sm text-muted-foreground">Estado: {event.status}</p>
+                                </div>
+                                <div className="flex gap-2 self-center md:self-end">
+                                    <Button variant="outline" size="icon" onClick={() => handleEditEvent(event)}>
+                                        <Edit className="h-4 w-4" />
+                                    </Button>
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button variant="destructive" size="icon">
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>¿Estás seguro de eliminar este evento?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    Esta acción no se puede deshacer. El evento se eliminará permanentemente.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleDeleteEvent(event.id)} className="bg-destructive hover:bg-destructive/90">
+                                                    Sí, eliminar evento
+                                                </AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                 ) : <p className="text-muted-foreground">No hay eventos para gestionar.</p>
+                }
+            </CardContent>
+        </Card>
+      )}
+      
+       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Editar Evento</DialogTitle>
+                    <DialogDescription>
+                        Modifica los detalles del evento y guarda los cambios.
+                    </DialogDescription>
+                </DialogHeader>
+                {selectedEvent && (
+                <form onSubmit={handleUpdateEvent} className="space-y-4 max-h-[70vh] overflow-y-auto p-1">
+                    <div>
+                        <Label htmlFor="title">Título del Evento</Label>
+                        <Input id="title" name="title" defaultValue={selectedEvent.title} />
+                    </div>
+                     <div>
+                        <Label htmlFor="description">Descripción</Label>
+                        <Textarea id="description" name="description" defaultValue={selectedEvent.description} />
+                    </div>
+                     <div>
+                        <Label htmlFor="imageUrl">URL de la Imagen</Label>
+                        <Input id="imageUrl" name="imageUrl" defaultValue={selectedEvent.imageUrl} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                           <Label htmlFor="startDate">Fecha de Inicio</Label>
+                           <Input id="startDate" name="startDate" type="date" defaultValue={selectedEvent.startDate} />
+                        </div>
+                        <div>
+                           <Label htmlFor="endDate">Fecha de Fin (Opcional)</Label>
+                           <Input id="endDate" name="endDate" type="date" defaultValue={selectedEvent.endDate} />
+                        </div>
+                    </div>
+                     <div className="grid grid-cols-2 gap-4">
+                        <div>
+                           <Label htmlFor="time">Hora</Label>
+                           <Input id="time" name="time" defaultValue={selectedEvent.time} />
+                        </div>
+                        <div>
+                           <Label htmlFor="location">Ubicación</Label>
+                           <Input id="location" name="location" defaultValue={selectedEvent.location} />
+                        </div>
+                    </div>
+                     <div>
+                        <Label htmlFor="status">Estado</Label>
+                        <Select name="status" defaultValue={selectedEvent.status}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Selecciona un estado" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="pending">Pendiente</SelectItem>
+                                <SelectItem value="approved">Aprobado</SelectItem>
+                                <SelectItem value="rejected">Rechazado</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <DialogFooter className="pt-4">
+                        <Button type="button" variant="secondary" onClick={() => setIsEditDialogOpen(false)}>Cancelar</Button>
+                        <Button type="submit">Guardar Cambios</Button>
+                    </DialogFooter>
+                </form>
+                )}
+            </DialogContent>
+        </Dialog>
+
     </main>
   );
 }
+
+    
