@@ -34,7 +34,8 @@ export default function ImageUploader({ onUrlChange, folder, defaultUrl }: Image
         URL.revokeObjectURL(preview);
       }
     };
-  }, [defaultUrl, onUrlChange, preview]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultUrl]);
 
   const onDrop = (acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
