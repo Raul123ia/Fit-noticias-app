@@ -4,14 +4,19 @@
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { useEvent } from '@/hooks/use-firestore';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Calendar, Clock, MapPin, Users, Bookmark, Loader2 } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Calendar, Clock, MapPin, Users } from 'lucide-react';
 import EventAttendance from '@/components/event-attendance';
 import ReminderButton from '@/components/reminder-button';
 import { Skeleton } from '@/components/ui/skeleton';
+import EventAttendeesList from '@/components/event-attendees-list';
 
 export default function EventDetailPage({ params }: { params: { id: string } }) {
   const { event, loading, error } = useEvent(params.id);
+  const { userProfile } = useAuth();
+
+  const isAdmin = userProfile?.role === 'admin';
 
   if (loading) {
     return (
@@ -35,13 +40,7 @@ export default function EventDetailPage({ params }: { params: { id: string } }) 
     );
   }
 
-  if (error) {
-    // This will trigger the not-found UI
-    notFound();
-  }
-  
-  if (!event) {
-    // This can happen if the event is not found after loading
+  if (error || !event) {
     notFound();
   }
 
@@ -90,6 +89,12 @@ export default function EventDetailPage({ params }: { params: { id: string } }) 
             <EventAttendance eventId={event.id} initialAttendees={event.attendees || 0} />
 
           </CardContent>
+
+          {isAdmin && (
+             <CardFooter className="p-6 md:p-8 pt-0">
+                <EventAttendeesList eventId={event.id} />
+             </CardFooter>
+          )}
         </Card>
       </div>
     </main>

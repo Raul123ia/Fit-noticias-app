@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Users, Check, Plus, Loader2 } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
 import { useSavedItems } from '@/hooks/use-saved-items';
+import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
 
 interface EventAttendanceProps {
   eventId: string;
@@ -12,10 +14,21 @@ interface EventAttendanceProps {
 }
 
 export default function EventAttendance({ eventId, initialAttendees }: EventAttendanceProps) {
+  const { user } = useAuth();
+  const { toast } = useToast();
   const { isAttending, toggleAttendance, attendeeCount, isLoaded } = useEventAttendance(eventId, initialAttendees);
   const { toggleSaved, isSaved } = useSavedItems();
 
   const handleToggleAttendance = () => {
+    if (!user) {
+        toast({
+            title: 'Inicia Sesión',
+            description: 'Necesitas iniciar sesión para confirmar tu asistencia.',
+            variant: 'destructive'
+        });
+        return;
+    }
+
     const currentlyAttending = isAttending;
     toggleAttendance();
     // If user is now attending and it wasn't saved, save it.
@@ -35,7 +48,7 @@ export default function EventAttendance({ eventId, initialAttendees }: EventAtte
         </div>
       </div>
       {!isLoaded ? <Skeleton className="h-10 w-44" /> :
-      <Button onClick={handleToggleAttendance} variant={isAttending ? 'secondary' : 'default'} size="lg">
+      <Button onClick={handleToggleAttendance} variant={isAttending ? 'secondary' : 'default'} size="lg" disabled={!isLoaded}>
         {isAttending ? (
           <>
             <Check className="mr-2 h-5 w-5" />
