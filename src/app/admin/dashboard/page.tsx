@@ -204,234 +204,236 @@ export default function AdminDashboardPage() {
         <h1 className="text-2xl font-bold">Panel de {userProfile.role === 'admin' ? 'Administrador' : 'Colaborador'}</h1>
         <Button onClick={signOut} variant="outline">Cerrar Sesión</Button>
       </div>
-      
-      {isAdmin && (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+
+      <div className="grid gap-6">
+        {isAdmin && (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Card>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Gestionar Usuarios</CardTitle>
+                      <Users className="h-4 w-4 text-muted-foreground" />
+                  </CardHeader>
+                  <CardContent>
+                      <div className="text-2xl font-bold">Usuarios</div>
+                      <p className="text-xs text-muted-foreground">Ver y gestionar roles de usuarios</p>
+                      <Button asChild className="mt-4">
+                       <Link href="/admin/users">Ir al Panel de Usuarios</Link>
+                     </Button>
+                  </CardContent>
+              </Card>
+               <Card>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Gestionar Noticias</CardTitle>
+                      <Newspaper className="h-4 w-4 text-muted-foreground" />
+                  </CardHeader>
+                  <CardContent>
+                      <div className="text-2xl font-bold">Noticias</div>
+                      <p className="text-xs text-muted-foreground">Crear, editar y eliminar noticias</p>
+                      <Button asChild className="mt-4">
+                       <Link href="/admin/news">Ir al Panel de Noticias</Link>
+                     </Button>
+                  </CardContent>
+              </Card>
+          </div>
+        )}
+
+        {(isAdmin || isCollaborator) && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Añadir Nuevo Evento</CardTitle>
+              <CardDescription>Completa el formulario para añadir un nuevo evento. {isCollaborator && "Será revisado por un administrador antes de publicarse."}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <FormField
+                        control={form.control}
+                        name="title"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Título del Evento</FormLabel>
+                            <FormControl>
+                                <Input placeholder="Ej: Semana de la Ingeniería" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="description"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Descripción</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder="Describe el evento..." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="imageUrl"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>URL de la Imagen</FormLabel>
+                            <FormControl>
+                                <Input placeholder="https://example.com/image.jpg" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="startDate"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Fecha de Inicio</FormLabel>
+                                <FormControl>
+                                    <Input type="date" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="endDate"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Fecha de Fin (Opcional)</FormLabel>
+                                <FormControl>
+                                    <Input type="date" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="time"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Hora</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="09:00 - 18:00" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="location"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Ubicación</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="Auditorio principal" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                     </div>
+                  <Button type="submit" disabled={form.formState.isSubmitting}>
+                    {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isCollaborator ? 'Enviar a Aprobación' : 'Añadir y Publicar Evento'}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+        )}
+        
+        {isAdmin && (
+          <div className="grid gap-6 md:grid-cols-2">
             <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Gestionar Usuarios</CardTitle>
-                    <Users className="h-4 w-4 text-muted-foreground" />
+                <CardHeader>
+                    <CardTitle>Eventos Pendientes de Aprobación</CardTitle>
+                    <CardDescription>Revisa y aprueba los eventos enviados por los colaboradores.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">Usuarios</div>
-                    <p className="text-xs text-muted-foreground">Ver y gestionar roles de usuarios</p>
-                    <Button asChild className="mt-4">
-                     <Link href="/admin/users">Ir al Panel de Usuarios</Link>
-                   </Button>
+                    {isFetchingEvents ? <div className="flex justify-center p-4"><Loader2 className="h-6 w-6 animate-spin" /></div> :
+                     pendingEvents.length > 0 ? (
+                        <div className="space-y-4">
+                            {pendingEvents.map(event => (
+                                <Card key={event.id} className="flex flex-col sm:flex-row items-start gap-4 p-4">
+                                    <Image src={event.imageUrl} alt={event.title} width={120} height={80} className="rounded-md object-cover aspect-[3/2]" />
+                                    <div className="flex-1">
+                                        <h3 className="font-bold">{event.title}</h3>
+                                        <p className="text-xs text-muted-foreground mt-1">{event.startDate} a las {event.time}</p>
+                                    </div>
+                                    <div className="flex gap-2 self-start sm:self-center">
+                                        <Button size="sm" onClick={() => handleApproveEvent(event.id)}>Aprobar</Button>
+                                        <Button size="sm" variant="destructive" onClick={() => handleRejectEvent(event.id)}>Rechazar</Button>
+                                    </div>
+                                </Card>
+                            ))}
+                        </div>
+                     ) : <p className="text-muted-foreground text-center p-4">No hay eventos pendientes de aprobación.</p>
+                    }
                 </CardContent>
             </Card>
-             <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Gestionar Noticias</CardTitle>
-                    <Newspaper className="h-4 w-4 text-muted-foreground" />
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Gestionar Todos los Eventos</CardTitle>
+                    <CardDescription>Edita o elimina cualquier evento del sistema.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">Noticias</div>
-                    <p className="text-xs text-muted-foreground">Crear, editar y eliminar noticias</p>
-                    <Button asChild className="mt-4">
-                     <Link href="/admin/news">Ir al Panel de Noticias</Link>
-                   </Button>
+                    {allEventsLoading ? <div className="flex justify-center p-4"><Loader2 className="h-6 w-6 animate-spin" /></div> :
+                     allEvents.length > 0 ? (
+                        <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                            {allEvents.map(event => (
+                                <Card key={event.id} className="flex items-center gap-4 p-4">
+                                    <div className="flex-1">
+                                        <h3 className="font-bold">{event.title}</h3>
+                                        <p className="text-sm text-muted-foreground">Estado: <span className="font-medium">{event.status}</span></p>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <Button variant="outline" size="icon" onClick={() => handleEditEvent(event)}>
+                                            <Edit className="h-4 w-4" />
+                                            <span className="sr-only">Editar</span>
+                                        </Button>
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="destructive" size="icon">
+                                                    <Trash2 className="h-4 w-4" />
+                                                    <span className="sr-only">Eliminar</span>
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>¿Estás seguro de eliminar este evento?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        Esta acción no se puede deshacer. El evento se eliminará permanentemente.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleDeleteEvent(event.id)} className="bg-destructive hover:bg-destructive/90">
+                                                        Sí, eliminar evento
+                                                    </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </div>
+                                </Card>
+                            ))}
+                        </div>
+                     ) : <p className="text-muted-foreground text-center p-4">No hay eventos para gestionar.</p>
+                    }
                 </CardContent>
             </Card>
-        </div>
-      )}
-
-      {(isAdmin || isCollaborator) && (
-      <Card>
-        <CardHeader>
-          <CardTitle>Añadir Nuevo Evento</CardTitle>
-          <CardDescription>Completa el formulario para añadir un nuevo evento. {isCollaborator && "Será revisado por un administrador antes de publicarse."}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Título del Evento</FormLabel>
-                        <FormControl>
-                            <Input placeholder="Ej: Semana de la Ingeniería" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Descripción</FormLabel>
-                        <FormControl>
-                            <Textarea placeholder="Describe el evento..." {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="imageUrl"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>URL de la Imagen</FormLabel>
-                        <FormControl>
-                            <Input placeholder="https://example.com/image.jpg" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                        control={form.control}
-                        name="startDate"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Fecha de Inicio (YYYY-MM-DD)</FormLabel>
-                            <FormControl>
-                                <Input type="date" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="endDate"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Fecha de Fin (Opcional, YYYY-MM-DD)</FormLabel>
-                            <FormControl>
-                                <Input type="date" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                </div>
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                        control={form.control}
-                        name="time"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Hora</FormLabel>
-                            <FormControl>
-                                <Input placeholder="09:00 - 18:00" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="location"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Ubicación</FormLabel>
-                            <FormControl>
-                                <Input placeholder="Auditorio principal" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                 </div>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isCollaborator ? 'Enviar a Aprobación' : 'Añadir y Publicar Evento'}
-              </Button>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
-      )}
-
-      {isAdmin && (
-        <Card>
-            <CardHeader>
-                <CardTitle>Eventos Pendientes de Aprobación</CardTitle>
-                <CardDescription>Revisa y aprueba los eventos enviados por los colaboradores.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                {isFetchingEvents ? <Loader2 className="h-6 w-6 animate-spin" /> :
-                 pendingEvents.length > 0 ? (
-                    <div className="space-y-4">
-                        {pendingEvents.map(event => (
-                            <Card key={event.id} className="flex flex-col md:flex-row items-start gap-4 p-4">
-                                <Image src={event.imageUrl} alt={event.title} width={150} height={100} className="rounded-md object-cover" />
-                                <div className="flex-1">
-                                    <h3 className="font-bold">{event.title}</h3>
-                                    <p className="text-sm text-muted-foreground">{event.description}</p>
-                                    <p className="text-xs text-muted-foreground mt-2">{event.startDate} a las {event.time} en {event.location}</p>
-                                </div>
-                                <div className="flex gap-2 self-center md:self-end">
-                                    <Button onClick={() => handleApproveEvent(event.id)}>Aprobar</Button>
-                                    <Button variant="destructive" onClick={() => handleRejectEvent(event.id)}>Rechazar</Button>
-                                </div>
-                            </Card>
-                        ))}
-                    </div>
-                 ) : <p className="text-muted-foreground">No hay eventos pendientes de aprobación.</p>
-                }
-            </CardContent>
-        </Card>
-      )}
-
-      {isAdmin && (
-        <Card>
-            <CardHeader>
-                <CardTitle>Gestionar Todos los Eventos</CardTitle>
-                <CardDescription>Edita o elimina cualquier evento del sistema.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                {allEventsLoading ? <Loader2 className="h-6 w-6 animate-spin" /> :
-                 allEvents.length > 0 ? (
-                    <div className="space-y-4">
-                        {allEvents.map(event => (
-                            <Card key={event.id} className="flex flex-col md:flex-row items-start gap-4 p-4">
-                                <Image src={event.imageUrl} alt={event.title} width={150} height={100} className="rounded-md object-cover" />
-                                <div className="flex-1">
-                                    <h3 className="font-bold">{event.title}</h3>
-                                    <p className="text-sm text-muted-foreground">Estado: {event.status}</p>
-                                </div>
-                                <div className="flex gap-2 self-center md:self-end">
-                                    <Button variant="outline" size="icon" onClick={() => handleEditEvent(event)}>
-                                        <Edit className="h-4 w-4" />
-                                    </Button>
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
-                                            <Button variant="destructive" size="icon">
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>¿Estás seguro de eliminar este evento?</AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    Esta acción no se puede deshacer. El evento se eliminará permanentemente.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                                <AlertDialogAction onClick={() => handleDeleteEvent(event.id)} className="bg-destructive hover:bg-destructive/90">
-                                                    Sí, eliminar evento
-                                                </AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
-                                </div>
-                            </Card>
-                        ))}
-                    </div>
-                 ) : <p className="text-muted-foreground">No hay eventos para gestionar.</p>
-                }
-            </CardContent>
-        </Card>
-      )}
+          </div>
+        )}
+      </div>
       
        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
             <DialogContent className="sm:max-w-md">
