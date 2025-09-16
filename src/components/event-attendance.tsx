@@ -43,7 +43,7 @@ export default function EventAttendance({ eventId, initialAttendees }: EventAtte
       <div className="flex items-center gap-3">
         <Users className="h-6 w-6 text-muted-foreground" />
         <div>
-          <p className="font-bold text-lg">{isLoaded ? attendeeCount : <Skeleton className="h-6 w-12" />}</p>
+          <div className="font-bold text-lg">{isLoaded ? attendeeCount : <Skeleton className="h-6 w-12" />}</div>
           <p className="text-sm text-muted-foreground">Asistentes confirmados</p>
         </div>
       </div>
