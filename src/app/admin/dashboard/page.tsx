@@ -20,18 +20,19 @@ import type { Event } from '@/lib/types';
 import Image from 'next/image';
 import { useAllEvents } from '@/hooks/use-firestore';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { es } from 'date-fns/locale';
+import ImageUploader from '@/components/image-uploader';
 
 const eventSchema = z.object({
   title: z.string().min(5, 'El título es muy corto'),
   description: z.string().min(10, 'La descripción es muy corta'),
-  imageUrl: z.string().url('URL de imagen inválida'),
+  imageUrl: z.string().url('Debes subir una imagen y esperar a que cargue la URL.'),
   startDate: z.date({ required_error: 'La fecha de inicio es requerida.'}),
   endDate: z.date().optional(),
   time: z.string().min(1, 'La hora es requerida'),
@@ -68,7 +69,7 @@ export default function AdminDashboardPage() {
     defaultValues: {
         title: '',
         description: '',
-        imageUrl: 'https://picsum.photos/600/400',
+        imageUrl: '',
         startDate: undefined,
         endDate: undefined,
         time: '',
@@ -129,7 +130,16 @@ export default function AdminDashboardPage() {
     try {
         await addDoc(collection(db, 'events'), dataToSave);
         toast({ title: '¡Éxito!', description: userProfile?.role === 'admin' ? 'El evento ha sido creado y publicado.' : 'El evento ha sido enviado para aprobación.' });
-        form.reset();
+        form.reset({
+            title: '',
+            description: '',
+            imageUrl: '',
+            startDate: undefined,
+            endDate: undefined,
+            time: '',
+            location: '',
+            attendees: 0,
+        });
         fetchPendingEvents();
         refetchAllEvents();
     } catch (error) {
@@ -293,11 +303,14 @@ export default function AdminDashboardPage() {
                         name="imageUrl"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>URL de la Imagen</FormLabel>
-                            <FormControl>
-                                <Input placeholder="https://example.com/image.jpg" {...field} />
-                            </FormControl>
-                            <FormMessage />
+                                <FormLabel>Imagen del Evento</FormLabel>
+                                <FormControl>
+                                    <ImageUploader 
+                                        folder="events"
+                                        onUrlChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} 
+                                    />
+                                </FormControl>
+                                <FormMessage />
                             </FormItem>
                         )}
                     />
@@ -524,6 +537,14 @@ export default function AdminDashboardPage() {
                      <div>
                         <Label htmlFor="imageUrl">URL de la Imagen</Label>
                         <Input id="imageUrl" name="imageUrl" defaultValue={selectedEvent.imageUrl} />
+                         <ImageUploader 
+                            folder="events"
+                            onUrlChange={(url) => {
+                                const input = document.getElementById('imageUrl') as HTMLInputElement;
+                                if(input) input.value = url;
+                            }}
+                            defaultUrl={selectedEvent.imageUrl}
+                        />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
@@ -571,5 +592,3 @@ export default function AdminDashboardPage() {
     </main>
   );
 }
-
-    

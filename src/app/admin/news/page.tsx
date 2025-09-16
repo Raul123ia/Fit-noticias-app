@@ -20,11 +20,12 @@ import type { NewsArticle } from '@/lib/types';
 import Image from 'next/image';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import ImageUploader from '@/components/image-uploader';
 
 const newsSchema = z.object({
   title: z.string().min(5, 'El título es muy corto'),
   excerpt: z.string().min(10, 'El extracto es muy corto'),
-  imageUrl: z.string().url('URL de imagen inválida'),
+  imageUrl: z.string().url('Debes subir una imagen y esperar a que cargue la URL.'),
   category: z.string().min(3, 'La categoría es muy corta'),
 });
 
@@ -46,7 +47,7 @@ export default function AdminNewsPage() {
     defaultValues: {
       title: '',
       excerpt: '',
-      imageUrl: 'https://picsum.photos/600/400',
+      imageUrl: '',
       category: '',
     },
   });
@@ -91,7 +92,12 @@ export default function AdminNewsPage() {
         createdAt: serverTimestamp(),
       });
       toast({ title: '¡Éxito!', description: 'La noticia ha sido creada y publicada.' });
-      form.reset();
+      form.reset({
+        title: '',
+        excerpt: '',
+        imageUrl: '',
+        category: ''
+      });
       fetchNews();
     } catch (error) {
       console.error("Error adding document: ", error);
@@ -182,17 +188,20 @@ export default function AdminNewsPage() {
                 )}
               />
               <FormField
-                control={form.control}
-                name="imageUrl"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>URL de la Imagen</FormLabel>
-                    <FormControl>
-                      <Input placeholder="https://example.com/image.jpg" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                  control={form.control}
+                  name="imageUrl"
+                  render={({ field }) => (
+                      <FormItem>
+                          <FormLabel>Imagen de la Noticia</FormLabel>
+                          <FormControl>
+                              <ImageUploader 
+                                  folder="news"
+                                  onUrlChange={(url) => form.setValue('imageUrl', url, { shouldValidate: true })} 
+                              />
+                          </FormControl>
+                          <FormMessage />
+                      </FormItem>
+                  )}
               />
               <FormField
                 control={form.control}
@@ -287,6 +296,14 @@ export default function AdminNewsPage() {
               <div>
                 <Label htmlFor="imageUrl">URL de la Imagen</Label>
                 <Input id="imageUrl" name="imageUrl" defaultValue={selectedNews.imageUrl} />
+                <ImageUploader 
+                    folder="news"
+                    onUrlChange={(url) => {
+                        const input = document.getElementById('imageUrl') as HTMLInputElement;
+                        if(input) input.value = url;
+                    }}
+                    defaultUrl={selectedNews.imageUrl}
+                />
               </div>
               <div>
                 <Label htmlFor="category">Categoría</Label>
