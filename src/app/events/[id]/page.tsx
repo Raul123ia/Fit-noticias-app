@@ -11,16 +11,9 @@ import EventAttendance from '@/components/event-attendance';
 import ReminderButton from '@/components/reminder-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import EventAttendeesList from '@/components/event-attendees-list';
-import { use } from 'react';
-
-// The 'params' object is now a Promise. We can use `use` to unwrap it.
-// However, since useEvent is a hook, we can pass the promise directly if the hook supports it,
-// but it's better to resolve it here to follow the pattern. Let's stick to the recommendation.
-// But useEvent is a client hook.
-// Let's just pass the id.
 
 export default function EventDetailPage({ params }: { params: { id: string } }) {
-  const { id } = params; // This is fine in client components, but the warning suggests a change in how Next passes props.
+  const { id } = params;
   const { event, loading, error } = useEvent(id);
   const { userProfile } = useAuth();
 
