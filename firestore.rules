@@ -1,72 +1,63 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-  
-    // Helper function to check if the user is an admin
-    function isAdmin() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
 
-    // Rules for the 'users' collection
+    // Users:
+    // - Anyone can create their own user profile upon signup.
+    // - Users can only read/update their own profile.
+    // - Admins can read/update/delete any user profile.
     match /users/{userId} {
-      // Anyone can create their own user profile document upon signup
-      allow create: if request.auth != null && request.auth.uid == userId;
-      
-      // Users can only read their own profile
-      // Admins can read any user profile
-      allow get: if request.auth != null && (request.auth.uid == userId || isAdmin());
-      
-      // Users can only update their own profile
-      // Admins can update any user profile
-      allow update: if request.auth != null && (request.auth.uid == userId || isAdmin());
-      
-      // Only admins can delete user profiles (from Firestore)
-      allow delete: if isAdmin();
-    }
-    
-    // Rules for the 'events' collection
-    match /events/{eventId} {
-      // Any authenticated user can create an event (it will be pending)
-      // Admins can create events directly (they will be approved)
+      allow read, update: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null;
-      
-      // Anyone can read an event if its status is 'approved'
-      // Admins can read any event regardless of status
-      allow get: if resource.data.status == 'approved' || isAdmin();
-      
-      // Only admins or collaborators can update events
-      allow update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'collaborator'];
-      
-      // Only admins can delete events
-      allow delete: if isAdmin();
+      allow delete: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      allow list: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
 
-      // Rules for the 'attendees' subcollection
+    // News:
+    // - Anyone can read news.
+    // - Only admins can create, update, or delete news.
+    match /news/{newsId} {
+      allow read: if true;
+      allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Events:
+    // - Anyone can read 'approved' events.
+    // - Admins/Collaborators can create events.
+    // - Admins can approve, reject, update, or delete any event.
+    // - Collaborators can only update events they created which are 'pending'.
+    match /events/{eventId} {
+      allow read: if resource.data.status == 'approved';
+      allow create: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'collaborator'];
+      allow update: if request.auth != null && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'collaborator' && resource.data.createdBy == request.auth.uid && resource.data.status == 'pending')
+      );
+      allow delete: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+
+      // Attendees subcollection:
+      // - Authenticated users can attend/unattend an event.
+      // - Admins can read the full list of attendees.
       match /attendees/{userId} {
-        // A user can confirm their own attendance (create their own document)
+        allow read: if request.auth != null && (request.auth.uid == userId || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
         allow create: if request.auth != null && request.auth.uid == userId;
-        // A user can cancel their own attendance (delete their own document)
         allow delete: if request.auth != null && request.auth.uid == userId;
-        // Only admins can read the list of attendees
-        allow list, get: if isAdmin();
+        allow list: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
       }
     }
     
-    // Rules for the 'news' collection
-    match /news/{newsId} {
-        // Anyone can read news
-        allow get, list: if true;
-        // Only admins can create, update, or delete news
-        allow create, update, delete: if isAdmin();
+    // Important Dates:
+    // - Anyone can read.
+    // - Only Admins can write.
+     match /importantDates/{dateId} {
+      allow read: if true;
+      allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Rules for the 'importantDates' collection (assuming read-only for users)
-    match /importantDates/{dateId} {
-        // Everyone can read important dates
-        allow get, list: if true;
-        // Consider allowing admins to write/update in the future
-        allow write: if isAdmin();
+    // Default deny all other access
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
