@@ -1,7 +1,7 @@
 
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { useEvent } from '@/hooks/use-firestore';
 import { useAuth } from '@/hooks/use-auth';
@@ -12,7 +12,9 @@ import ReminderButton from '@/components/reminder-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import EventAttendeesList from '@/components/event-attendees-list';
 
-export default function EventDetailPage({ params: { id } }: { params: { id: string } }) {
+export default function EventDetailPage() {
+  const params = useParams();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const { event, loading, error } = useEvent(id);
   const { userProfile } = useAuth();
 

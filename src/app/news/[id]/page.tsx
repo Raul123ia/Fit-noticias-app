@@ -1,12 +1,16 @@
 
-import { notFound } from 'next/navigation';
+'use client';
+
+import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { news } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import ReminderButton from '@/components/reminder-button';
 
-export default function NewsDetailPage({ params: { id } }: { params: { id: string } }) {
+export default function NewsDetailPage() {
+  const params = useParams();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const article = news.find(n => n.id === id);
 
   if (!article) {
