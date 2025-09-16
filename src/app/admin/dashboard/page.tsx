@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Users, Edit, Trash2, Newspaper } from 'lucide-react';
+import { Loader2, Users, Edit, Trash2, Newspaper, Calendar as CalendarIcon } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -22,13 +22,18 @@ import { useAllEvents } from '@/hooks/use-firestore';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+import { es } from 'date-fns/locale';
 
 const eventSchema = z.object({
   title: z.string().min(5, 'El título es muy corto'),
   description: z.string().min(10, 'La descripción es muy corta'),
   imageUrl: z.string().url('URL de imagen inválida'),
-  startDate: z.string().min(1, 'La fecha de inicio es requerida'),
-  endDate: z.string().optional(),
+  startDate: z.date({ required_error: 'La fecha de inicio es requerida.'}),
+  endDate: z.date().optional(),
   time: z.string().min(1, 'La hora es requerida'),
   location: z.string().min(3, 'La ubicación es muy corta'),
   attendees: z.coerce.number().min(0).optional().default(0),
@@ -36,6 +41,12 @@ const eventSchema = z.object({
 });
 
 type EventFormValues = z.infer<typeof eventSchema>;
+
+// Helper to format date to YYYY-MM-DD string for Firestore
+const formatDateForDb = (date?: Date): string | undefined => {
+    if (!date) return undefined;
+    return format(date, "yyyy-MM-dd");
+};
 
 export default function AdminDashboardPage() {
   const { user, userProfile, loading, signOut, db } = useAuth();
@@ -58,8 +69,8 @@ export default function AdminDashboardPage() {
         title: '',
         description: '',
         imageUrl: 'https://picsum.photos/600/400',
-        startDate: '',
-        endDate: '',
+        startDate: undefined,
+        endDate: undefined,
         time: '',
         location: '',
         attendees: 0,
@@ -105,13 +116,18 @@ export default function AdminDashboardPage() {
         toast({ title: 'Error', description: 'No estás autenticado o la base de datos no está disponible.', variant: 'destructive' });
         return;
     }
+    
+    const dataToSave = {
+        ...values,
+        startDate: formatDateForDb(values.startDate)!, // It's required, so it will be defined
+        endDate: formatDateForDb(values.endDate),
+        status: userProfile?.role === 'admin' ? 'approved' : 'pending',
+        createdBy: user.uid,
+        createdAt: serverTimestamp(),
+    };
+
     try {
-        await addDoc(collection(db, 'events'), {
-            ...values,
-            status: userProfile?.role === 'admin' ? 'approved' : 'pending',
-            createdBy: user.uid,
-            createdAt: serverTimestamp(),
-        });
+        await addDoc(collection(db, 'events'), dataToSave);
         toast({ title: '¡Éxito!', description: userProfile?.role === 'admin' ? 'El evento ha sido creado y publicado.' : 'El evento ha sido enviado para aprobación.' });
         form.reset();
         fetchPendingEvents();
@@ -290,11 +306,37 @@ export default function AdminDashboardPage() {
                             control={form.control}
                             name="startDate"
                             render={({ field }) => (
-                                <FormItem>
+                                <FormItem className="flex flex-col">
                                 <FormLabel>Fecha de Inicio</FormLabel>
-                                <FormControl>
-                                    <Input type="date" {...field} />
-                                </FormControl>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <FormControl>
+                                        <Button
+                                            variant={"outline"}
+                                            className={cn(
+                                                "w-full pl-3 text-left font-normal",
+                                                !field.value && "text-muted-foreground"
+                                            )}
+                                            >
+                                            {field.value ? (
+                                                format(field.value, "PPP", { locale: es })
+                                            ) : (
+                                                <span>Elige una fecha</span>
+                                            )}
+                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                        </Button>
+                                        </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar
+                                        mode="single"
+                                        selected={field.value}
+                                        onSelect={field.onChange}
+                                        disabled={(date) => date < new Date("1900-01-01")}
+                                        initialFocus
+                                        />
+                                    </PopoverContent>
+                                </Popover>
                                 <FormMessage />
                                 </FormItem>
                             )}
@@ -303,11 +345,37 @@ export default function AdminDashboardPage() {
                             control={form.control}
                             name="endDate"
                             render={({ field }) => (
-                                <FormItem>
+                                <FormItem className="flex flex-col">
                                 <FormLabel>Fecha de Fin (Opcional)</FormLabel>
-                                <FormControl>
-                                    <Input type="date" {...field} />
-                                </FormControl>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <FormControl>
+                                        <Button
+                                            variant={"outline"}
+                                            className={cn(
+                                                "w-full pl-3 text-left font-normal",
+                                                !field.value && "text-muted-foreground"
+                                            )}
+                                            >
+                                            {field.value ? (
+                                                format(field.value, "PPP", { locale: es })
+                                            ) : (
+                                                <span>Elige una fecha</span>
+                                            )}
+                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                        </Button>
+                                        </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar
+                                        mode="single"
+                                        selected={field.value}
+                                        onSelect={field.onChange}
+                                        disabled={(date) => date < new Date("1900-01-01")}
+                                        initialFocus
+                                        />
+                                    </PopoverContent>
+                                </Popover>
                                 <FormMessage />
                                 </FormItem>
                             )}
