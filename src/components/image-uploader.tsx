@@ -7,7 +7,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Image as ImageIcon, Upload, X } from 'lucide-react';
+import { Upload, X } from 'lucide-react';
 import Image from 'next/image';
 
 interface ImageUploaderProps {
@@ -28,11 +28,21 @@ export default function ImageUploader({ onUrlChange, folder, defaultUrl }: Image
     if (defaultUrl) {
       onUrlChange(defaultUrl);
     }
-  }, [defaultUrl, onUrlChange]);
+     // Cleanup the object URL on component unmount
+    return () => {
+      if (preview && preview.startsWith('blob:')) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [defaultUrl, onUrlChange, preview]);
 
   const onDrop = (acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
       const selectedFile = acceptedFiles[0];
+       // Revoke the old object URL to avoid memory leaks
+      if (preview && preview.startsWith('blob:')) {
+        URL.revokeObjectURL(preview);
+      }
       setFile(selectedFile);
       setPreview(URL.createObjectURL(selectedFile));
       handleUpload(selectedFile);
@@ -86,6 +96,9 @@ export default function ImageUploader({ onUrlChange, folder, defaultUrl }: Image
   };
   
   const handleRemoveImage = () => {
+    if (preview && preview.startsWith('blob:')) {
+      URL.revokeObjectURL(preview);
+    }
     setFile(null);
     setPreview(null);
     onUrlChange('');
@@ -103,7 +116,12 @@ export default function ImageUploader({ onUrlChange, folder, defaultUrl }: Image
         <input {...getInputProps()} />
         {preview ? (
             <div className="relative w-full aspect-video rounded-md overflow-hidden">
-                <Image src={preview} alt="Vista previa" fill style={{ objectFit: 'contain' }} />
+                {/* Use a standard img tag for blob URLs, and Next's Image for remote URLs */}
+                {preview.startsWith('blob:') ? (
+                    <img src={preview} alt="Vista previa" className="object-contain w-full h-full" />
+                ) : (
+                    <Image src={preview} alt="Vista previa" fill style={{ objectFit: 'contain' }} />
+                )}
                 <Button 
                     variant="destructive" 
                     size="icon" 
