@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import ReminderButton from '@/components/reminder-button';
 
 export default function NewsDetailPage({ params }: { params: { id: string } }) {
-  const article = news.find(n => n.id === params.id);
+  const { id } = params;
+  const article = news.find(n => n.id === id);
 
   if (!article) {
     notFound();
