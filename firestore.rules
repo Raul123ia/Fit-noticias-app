@@ -1,17 +1,19 @@
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Rules for the 'users' collection
+    // Users can only read and write their own profile
     match /users/{userId} {
-      // An authenticated user can create a document with their own UID.
+      // Allow user to get their own document
+      allow get: if request.auth != null && request.auth.uid == userId;
+      // Allow admins to read, write, and delete any user document
+      allow list, update, delete, create: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      // New users can create their own profile
       allow create: if request.auth != null;
-      // A user can get, update, or delete their own document.
-      allow get, update, delete: if request.auth != null && request.auth.uid == userId;
-      // An admin can list, get, and write to any user document.
-      allow list, get, write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Allow reading approved events
+    // Allow reading approved events, news, and important dates for any user
     match /events/{eventId} {
       allow read: if resource.data.status == 'approved';
       allow create: if request.auth != null && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'collaborator');
@@ -27,3 +29,5 @@ service cloud.firestore {
     }
   }
 }
+
+    
