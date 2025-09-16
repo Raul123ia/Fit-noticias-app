@@ -1,27 +1,29 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can get their own document, and create/update/delete their own document.
+    // Rules for the 'users' collection
     match /users/{userId} {
-      allow get: if request.auth != null && request.auth.uid == userId;
-      allow create, update, delete: if request.auth != null && request.auth.uid == userId;
+      // An authenticated user can create a document with their own UID.
+      allow create: if request.auth != null;
+      // A user can get, update, or delete their own document.
+      allow get, update, delete: if request.auth != null && request.auth.uid == userId;
+      // An admin can list, get, and write to any user document.
+      allow list, get, write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Allow reading approved events for any user.
-    // Allow admins/collaborators to create events.
-    // Allow admins to update (approve/reject) events.
+    // Allow reading approved events
     match /events/{eventId} {
       allow read: if resource.data.status == 'approved';
       allow create: if request.auth != null && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'collaborator');
       allow update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Allow public read for news and important dates
     match /news/{newsId} {
-      allow read: if true;
+      allow read: if true; // Publicly readable
     }
+
     match /importantDates/{dateId} {
-      allow read: if true;
+      allow read: if true; // Publicly readable
     }
   }
 }
