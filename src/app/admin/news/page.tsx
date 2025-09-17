@@ -76,7 +76,7 @@ export default function AdminNewsPage() {
         setPendingNews(pendingNewsList);
       } else if (isCollaborator) {
         // Collaborators only see their own news, just for reference if needed, though the card is hidden.
-        const userNewsQuery = query(allNewsCollection, where('createdBy', '==', user?.uid), orderBy('createdAt', 'desc'));
+        const userNewsQuery = query(allNewsCollection, orderBy('createdAt', 'desc'));
         const userNewsSnapshot = await getDocs(userNewsQuery);
         allNewsList = userNewsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as NewsArticle));
       }
@@ -318,7 +318,7 @@ export default function AdminNewsPage() {
           <Card>
               <CardHeader>
               <CardTitle>Gestionar Todas las Noticias</CardTitle>
-              <CardDescription>{isAdmin ? 'Edita o elimina las noticias existentes.' : 'Visualiza todas las noticias del sistema.'}</CardDescription>
+              <CardDescription>Edita o elimina las noticias existentes.</CardDescription>
               </CardHeader>
               <CardContent>
               {isFetchingNews ? <div className="flex justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div> :
