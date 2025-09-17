@@ -158,7 +158,7 @@ export function useEventForAdmin(id: string) {
     const [error, setError] = useState<Error | null>(null);
 
     useEffect(() => {
-        if (!db || !id || userProfile?.role !== 'admin') {
+        if (!db || !id || !(userProfile?.role === 'admin' || userProfile?.role === 'collaborator')) {
             setLoading(false);
             setError(new Error("Access denied or invalid ID"));
             return;
@@ -205,8 +205,9 @@ export function useNews() {
     const fetchNews = async () => {
       try {
         const newsCollection = collection(db, 'news');
-        // Only fetch approved articles for the public view
-        const q = query(newsCollection, where('status', '==', 'approved'), orderBy('createdAt', 'desc'));
+        // Removed where() clause to avoid composite index requirement.
+        // Filtering is now done on the client side.
+        const q = query(newsCollection, orderBy('createdAt', 'desc'));
         const newsSnapshot = await getDocs(q);
         const newsList = newsSnapshot.docs.map(doc => {
             const data = doc.data() as { createdAt: Timestamp } & Omit<NewsArticle, 'id' | 'date'>;
@@ -215,7 +216,7 @@ export function useNews() {
                 id: doc.id,
                 date: data.createdAt ? format(data.createdAt.toDate(), "d 'de' MMMM, yyyy", { locale: es }) : 'Fecha no disponible',
             } as NewsArticle;
-        });
+        }).filter(article => article.status === 'approved'); // Filter in-memory
         setNews(newsList);
       } catch (err: any) {
         setError(err);

@@ -19,15 +19,17 @@ import { useState } from 'react';
 export default function EventPreviewPage() {
   const params = useParams();
   const router = useRouter();
-  const { db } = useAuth();
+  const { db, userProfile } = useAuth();
   const { toast } = useToast();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const { event, loading, error } = useEventForAdmin(id);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const isAdmin = userProfile?.role === 'admin';
+
   const handleStatusChange = async (newStatus: 'approved' | 'rejected') => {
-    if (!db || !event) return;
+    if (!db || !event || !isAdmin) return;
 
     setIsSubmitting(true);
     try {
@@ -97,23 +99,25 @@ export default function EventPreviewPage() {
           <CardHeader className="bg-muted/30 p-4 border-b">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex items-center gap-4">
-                   <h2 className="text-xl font-semibold">Vista Previa de Administrador</h2>
+                   <h2 className="text-xl font-semibold">Vista Previa de {isAdmin ? 'Administrador' : 'Colaborador'}</h2>
                    <Badge variant={getStatusVariant(event.status)} className="capitalize">{event.status}</Badge>
                 </div>
-                <div className="flex gap-2">
-                    <Button onClick={() => handleStatusChange('approved')} disabled={isSubmitting || event.status === 'approved'}>
-                        {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Check className="mr-2 h-4 w-4" />}
-                        Aprobar
-                    </Button>
-                    <Button variant="destructive" onClick={() => handleStatusChange('rejected')} disabled={isSubmitting || event.status === 'rejected'}>
-                         {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <X className="mr-2 h-4 w-4" />}
-                        Rechazar
-                    </Button>
-                    <Button variant="secondary" onClick={() => router.push('/admin/dashboard')}>
-                        <Edit className="mr-2 h-4 w-4" />
-                        Editar
-                    </Button>
-                </div>
+                {isAdmin && (
+                    <div className="flex gap-2">
+                        <Button onClick={() => handleStatusChange('approved')} disabled={isSubmitting || event.status === 'approved'}>
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Check className="mr-2 h-4 w-4" />}
+                            Aprobar
+                        </Button>
+                        <Button variant="destructive" onClick={() => handleStatusChange('rejected')} disabled={isSubmitting || event.status === 'rejected'}>
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <X className="mr-2 h-4 w-4" />}
+                            Rechazar
+                        </Button>
+                        <Button variant="secondary" onClick={() => router.push('/admin/dashboard')}>
+                            <Edit className="mr-2 h-4 w-4" />
+                            Editar
+                        </Button>
+                    </div>
+                )}
             </div>
           </CardHeader>
           <div className="relative h-64 w-full md:h-96">
