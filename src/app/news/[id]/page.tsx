@@ -67,7 +67,7 @@ export default function NewsDetailPage() {
                 </div>
             </div>
 
-            <CardDescription className="text-lg text-foreground/80">
+            <CardDescription className="text-lg text-foreground/80 whitespace-pre-wrap">
               {article.excerpt}
             </CardDescription>
           </CardContent>

@@ -161,7 +161,8 @@ export function useNews() {
     const fetchNews = async () => {
       try {
         const newsCollection = collection(db, 'news');
-        const q = query(newsCollection, orderBy('createdAt', 'desc'));
+        // Only fetch approved articles for the public view
+        const q = query(newsCollection, where('status', '==', 'approved'), orderBy('createdAt', 'desc'));
         const newsSnapshot = await getDocs(q);
         const newsList = newsSnapshot.docs.map(doc => {
             const data = doc.data() as { createdAt: Timestamp } & Omit<NewsArticle, 'id' | 'date'>;
@@ -198,12 +199,17 @@ export function useNewsArticle(id: string) {
                 const docRef = doc(db, 'news', id);
                 const docSnap = await getDoc(docRef);
                 if (docSnap.exists()) {
-                    const data = docSnap.data() as { createdAt: Timestamp } & Omit<NewsArticle, 'id' | 'date'>;
-                    setArticle({ 
-                        ...data,
-                        id: docSnap.id,
-                        date: data.createdAt ? format(data.createdAt.toDate(), "d 'de' MMMM, yyyy", { locale: es }) : 'Fecha no disponible',
-                    } as NewsArticle);
+                    const data = docSnap.data() as NewsArticle;
+                     // Only show the article if it's approved
+                    if (data.status === 'approved') {
+                         setArticle({ 
+                            ...data,
+                            id: docSnap.id,
+                            date: data.createdAt ? format(data.createdAt.toDate(), "d 'de' MMMM, yyyy", { locale: es }) : 'Fecha no disponible',
+                        } as NewsArticle);
+                    } else {
+                        setError(new Error("News article not found or not approved"));
+                    }
                 } else {
                     setError(new Error("News article not found"));
                 }

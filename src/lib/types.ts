@@ -21,6 +21,8 @@ export interface NewsArticle {
   category: string;
   date: string; // This will be formatted from createdAt
   createdAt: Timestamp;
+  status: 'pending' | 'approved' | 'rejected';
+  createdBy: string; // UID of the user who created it
 }
 
 export interface Event {
