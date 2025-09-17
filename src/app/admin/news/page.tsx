@@ -1,4 +1,5 @@
 
+
 'use client';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
@@ -61,25 +62,19 @@ export default function AdminNewsPage() {
     setIsFetchingNews(true);
     try {
       const allNewsCollection = collection(db, 'news');
-      let allNewsList: NewsArticle[] = [];
+      const allQuery = query(allNewsCollection, orderBy('createdAt', 'desc'));
+      const allNewsSnapshot = await getDocs(allQuery);
+      const allNewsList = allNewsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as NewsArticle));
 
       if (isAdmin) {
-        // Fetch all news for admins
-        const allQuery = query(allNewsCollection, orderBy('createdAt', 'desc'));
-        const allNewsSnapshot = await getDocs(allQuery);
-        allNewsList = allNewsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as NewsArticle));
-        
-        // Fetch pending news for admins
-        const pendingQuery = query(allNewsCollection, where('status', '==', 'pending'), orderBy('createdAt', 'desc'));
-        const pendingNewsSnapshot = await getDocs(pendingQuery);
-        const pendingNewsList = pendingNewsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as NewsArticle));
+        setAllNews(allNewsList);
+        const pendingNewsList = allNewsList.filter(article => article.status === 'pending');
         setPendingNews(pendingNewsList);
       } else if (isCollaborator) {
-        // We fetch all news so the component doesn't crash, but the UI will hide the management cards.
-        const allNewsSnapshot = await getDocs(query(allNewsCollection, orderBy('createdAt', 'desc')));
-        allNewsList = allNewsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as NewsArticle));
+        // Collaborators only see the form, but we fetch all news to avoid component crashes if UI logic fails.
+        // The UI will hide the management cards anyway.
+        setAllNews(allNewsList);
       }
-      setAllNews(allNewsList);
       
     } catch (error) {
       console.error("Error fetching news: ", error);
@@ -425,5 +420,3 @@ export default function AdminNewsPage() {
     </main>
   );
 }
-
-    

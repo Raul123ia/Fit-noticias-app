@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -205,18 +206,21 @@ export function useNews() {
     const fetchNews = async () => {
       try {
         const newsCollection = collection(db, 'news');
-        // Removed where() clause to avoid composite index requirement.
-        // Filtering is now done on the client side.
+        // We fetch all news ordered by date and filter on the client
+        // to avoid needing a composite index in Firestore.
         const q = query(newsCollection, orderBy('createdAt', 'desc'));
         const newsSnapshot = await getDocs(q);
-        const newsList = newsSnapshot.docs.map(doc => {
+        const newsList = newsSnapshot.docs
+          .map(doc => {
             const data = doc.data() as { createdAt: Timestamp } & Omit<NewsArticle, 'id' | 'date'>;
             return {
-                ...data,
-                id: doc.id,
-                date: data.createdAt ? format(data.createdAt.toDate(), "d 'de' MMMM, yyyy", { locale: es }) : 'Fecha no disponible',
+              ...data,
+              id: doc.id,
+              date: data.createdAt ? format(data.createdAt.toDate(), "d 'de' MMMM, yyyy", { locale: es }) : 'Fecha no disponible',
             } as NewsArticle;
-        }).filter(article => article.status === 'approved'); // Filter in-memory
+          })
+          .filter(article => article.status === 'approved'); // Filter in-memory
+
         setNews(newsList);
       } catch (err: any) {
         setError(err);
