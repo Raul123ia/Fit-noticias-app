@@ -31,6 +31,10 @@ export default function Header() {
   const { user, userProfile, signOut, loading } = useAuth();
   const isAdminOrCollaborator = userProfile?.role === 'admin' || userProfile?.role === 'collaborator';
 
+  // Do not render header on auth pages
+  if (pathname === '/login' || pathname === '/register' || pathname === '/admin/login') {
+    return null;
+  }
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 justify-between">
