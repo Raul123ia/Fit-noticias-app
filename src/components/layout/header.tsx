@@ -46,11 +46,15 @@ export default function Header() {
             viewBox="0 0 100 100"
             className="h-8 w-8"
           >
-            <path d="M0 0 H40 V20 H20 V40 H40 V60 H0 V0 Z" fill="hsl(var(--primary))" />
-            <path d="M0 60 L20 80 H0 V60 Z" fill="hsl(var(--muted-foreground))" />
-            <path d="M50 0 H70 L90 20 V0 H50 Z" fill="hsl(var(--muted-foreground))" />
-            <path d="M70 0 L50 20 V40 L90 0 H70 Z" fill="hsl(var(--primary))" />
-            <path d="M50 50 H90 V100 H50 V50 Z" fill="hsl(var(--primary))" />
+            <g transform="translate(0, -2)">
+              <path d="M22.5,85 A15,15 0 0,1 7.5,70 V30 H22.5 V85 Z" fill="hsl(var(--muted-foreground))" />
+              <path d="M37.5,85 A15,15 0 0,1 22.5,70 V30 H37.5 V85 Z" fill="hsl(var(--muted-foreground))" />
+              <path d="M42.5,30 V45 H72.5 V30 H42.5 Z" fill="hsl(var(--primary))" />
+              <path d="M42.5,50 V85 H57.5 V50 H42.5 Z" fill="hsl(var(--primary))" />
+              <path d="M62.5,30 V85 H77.5 V30 H62.5 Z" fill="hsl(var(--primary))" />
+              <path d="M64.5,42 L75.5,35" stroke="white" strokeWidth="2" />
+              <path d="M64.5,50 L75.5,43" stroke="white" strokeWidth="2" />
+            </g>
           </svg>
           <span className="sr-only">FIT Noticias</span>
         </Link>
@@ -97,11 +101,15 @@ export default function Header() {
                   viewBox="0 0 100 100"
                   className="h-8 w-8"
                 >
-                  <path d="M0 0 H40 V20 H20 V40 H40 V60 H0 V0 Z" fill="hsl(var(--primary))" />
-                  <path d="M0 60 L20 80 H0 V60 Z" fill="hsl(var(--muted-foreground))" />
-                  <path d="M50 0 H70 L90 20 V0 H50 Z" fill="hsl(var(--muted-foreground))" />
-                  <path d="M70 0 L50 20 V40 L90 0 H70 Z" fill="hsl(var(--primary))" />
-                  <path d="M50 50 H90 V100 H50 V50 Z" fill="hsl(var(--primary))" />
+                  <g transform="translate(0, -2)">
+                    <path d="M22.5,85 A15,15 0 0,1 7.5,70 V30 H22.5 V85 Z" fill="hsl(var(--muted-foreground))" />
+                    <path d="M37.5,85 A15,15 0 0,1 22.5,70 V30 H37.5 V85 Z" fill="hsl(var(--muted-foreground))" />
+                    <path d="M42.5,30 V45 H72.5 V30 H42.5 Z" fill="hsl(var(--primary))" />
+                    <path d="M42.5,50 V85 H57.5 V50 H42.5 Z" fill="hsl(var(--primary))" />
+                    <path d="M62.5,30 V85 H77.5 V30 H62.5 Z" fill="hsl(var(--primary))" />
+                    <path d="M64.5,42 L75.5,35" stroke="white" strokeWidth="2" />
+                    <path d="M64.5,50 L75.5,43" stroke="white" strokeWidth="2" />
+                  </g>
                 </svg>
               <span className="sr-only">FIT Noticias</span>
             </Link>
