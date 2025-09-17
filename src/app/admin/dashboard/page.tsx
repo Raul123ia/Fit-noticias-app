@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Users, Edit, Trash2, Newspaper, Calendar as CalendarIcon } from 'lucide-react';
+import { Loader2, Users, Edit, Trash2, Newspaper, Calendar as CalendarIcon, Eye } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -452,9 +452,10 @@ export default function AdminDashboardPage() {
                                         <h3 className="font-bold">{event.title}</h3>
                                         <p className="text-xs text-muted-foreground mt-1">{event.startDate} a las {event.time}</p>
                                     </div>
-                                    <div className="flex gap-2 self-start sm:self-center">
-                                        <Button size="sm" onClick={() => handleApproveEvent(event.id)}>Aprobar</Button>
-                                        <Button size="sm" variant="destructive" onClick={() => handleRejectEvent(event.id)}>Rechazar</Button>
+                                    <div className="flex flex-col gap-2 self-start sm:self-center">
+                                        <Button size="sm" variant="outline" asChild>
+                                          <Link href={`/admin/events/preview/${event.id}`}><Eye className="mr-2 h-4 w-4" />Vista Previa</Link>
+                                        </Button>
                                     </div>
                                 </Card>
                             ))}
@@ -528,6 +529,12 @@ export default function AdminDashboardPage() {
                 </DialogHeader>
                 {selectedEvent && (
                 <form onSubmit={handleUpdateEvent} className="space-y-4 max-h-[70vh] overflow-y-auto p-1">
+                    <Button size="sm" variant="outline" className="mb-4" asChild>
+                        <Link href={`/admin/events/preview/${selectedEvent.id}`} target="_blank" rel="noopener noreferrer">
+                            <Eye className="mr-2 h-4 w-4" />
+                            Vista Previa
+                        </Link>
+                    </Button>
                     <div>
                         <Label htmlFor="title">Título del Evento</Label>
                         <Input id="title" name="title" defaultValue={selectedEvent.title} />

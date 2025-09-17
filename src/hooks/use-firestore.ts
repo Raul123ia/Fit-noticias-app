@@ -150,6 +150,50 @@ export function useEvent(id: string) {
     return { event, loading, error };
 }
 
+
+export function useEventForAdmin(id: string) {
+    const { db, userProfile } = useAuth();
+    const [event, setEvent] = useState<Event | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<Error | null>(null);
+
+    useEffect(() => {
+        if (!db || !id || userProfile?.role !== 'admin') {
+            setLoading(false);
+            setError(new Error("Access denied or invalid ID"));
+            return;
+        }
+
+        const fetchEvent = async () => {
+            setLoading(true);
+            try {
+                const docRef = doc(db, 'events', id);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data() as Event;
+                    setEvent({ 
+                        ...data, 
+                        id: docSnap.id,
+                        date: formatEventDate(data.startDate, data.endDate) 
+                    });
+                } else {
+                    setError(new Error("Event not found"));
+                }
+            } catch (err: any) {
+                setError(err);
+                console.error("Error fetching event for admin:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchEvent();
+    }, [db, id, userProfile]);
+
+    return { event, loading, error };
+}
+
+
 export function useNews() {
   const { db } = useAuth();
   const [news, setNews] = useState<NewsArticle[]>([]);
