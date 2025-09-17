@@ -60,20 +60,28 @@ export default function AdminNewsPage() {
     if (!db) return;
     setIsFetchingNews(true);
     try {
-      // Fetch all news for management
       const allNewsCollection = collection(db, 'news');
-      const allQuery = query(allNewsCollection, orderBy('createdAt', 'desc'));
-      const allNewsSnapshot = await getDocs(allQuery);
-      const allNewsList = allNewsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as NewsArticle));
-      setAllNews(allNewsList);
+      let allNewsList: NewsArticle[] = [];
 
-      // Fetch pending news for admins
       if (isAdmin) {
+        // Fetch all news for admins
+        const allQuery = query(allNewsCollection, orderBy('createdAt', 'desc'));
+        const allNewsSnapshot = await getDocs(allQuery);
+        allNewsList = allNewsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as NewsArticle));
+        
+        // Fetch pending news for admins
         const pendingQuery = query(allNewsCollection, where('status', '==', 'pending'), orderBy('createdAt', 'desc'));
         const pendingNewsSnapshot = await getDocs(pendingQuery);
         const pendingNewsList = pendingNewsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as NewsArticle));
         setPendingNews(pendingNewsList);
+      } else if (isCollaborator) {
+        // Collaborators only see their own news, just for reference if needed, though the card is hidden.
+        const userNewsQuery = query(allNewsCollection, where('createdBy', '==', user?.uid), orderBy('createdAt', 'desc'));
+        const userNewsSnapshot = await getDocs(userNewsQuery);
+        allNewsList = userNewsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as NewsArticle));
       }
+      setAllNews(allNewsList);
+      
     } catch (error) {
       console.error("Error fetching news: ", error);
       toast({ title: 'Error', description: 'No se pudieron cargar las noticias.', variant: 'destructive' });
@@ -91,7 +99,8 @@ export default function AdminNewsPage() {
 
   useEffect(() => {
     fetchNews();
-  }, [db, isAdmin]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [db, isAdmin, isCollaborator]);
 
   if (loading || !userProfile || !db) {
     return <div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
@@ -124,7 +133,7 @@ export default function AdminNewsPage() {
   };
 
   const handleEditNews = (article: NewsArticle) => {
-    if (!isAdmin) return; // Extra security check
+    if (!isAdmin) return;
     setSelectedNews(article);
     setIsEditDialogOpen(true);
   };
@@ -167,7 +176,7 @@ export default function AdminNewsPage() {
   };
 
   const handleApproveNews = async (newsId: string) => {
-    if (!db) return;
+    if (!db || !isAdmin) return;
     try {
         const newsRef = doc(db, 'news', newsId);
         await updateDoc(newsRef, { status: 'approved' });
@@ -180,7 +189,7 @@ export default function AdminNewsPage() {
   };
   
   const handleRejectNews = async (newsId: string) => {
-      if (!db) return;
+      if (!db || !isAdmin) return;
       try {
           const newsRef = doc(db, 'news', newsId);
           await updateDoc(newsRef, { status: 'rejected' });
@@ -305,55 +314,57 @@ export default function AdminNewsPage() {
 
         </div>
 
-        <Card>
-            <CardHeader>
-            <CardTitle>Gestionar Todas las Noticias</CardTitle>
-            <CardDescription>{isAdmin ? 'Edita o elimina las noticias existentes.' : 'Visualiza todas las noticias del sistema.'}</CardDescription>
-            </CardHeader>
-            <CardContent>
-            {isFetchingNews ? <div className="flex justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div> :
-            allNews.length > 0 ? (
-                <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2">
-                    {allNews.map(article => (
-                    <Card key={article.id} className="flex items-center gap-4 p-4">
-                        <Image src={article.imageUrl} alt={article.title} width={80} height={50} className="rounded-md object-cover" />
-                        <div className="flex-1">
-                        <h3 className="font-bold">{article.title}</h3>
-                        <p className="text-sm text-muted-foreground">Estado: <span className="font-medium">{article.status}</span></p>
-                        </div>
-                        <div className="flex gap-2">
-                        <Button variant="outline" size="icon" onClick={() => handleEditNews(article)} disabled={!isAdmin}>
-                            <Edit className="h-4 w-4" />
-                        </Button>
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="icon" disabled={!isAdmin}>
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>¿Estás seguro de eliminar esta noticia?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                Esta acción no se puede deshacer. La noticia se eliminará permanentemente.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleDeleteNews(article.id)} className="bg-destructive hover:bg-destructive/90">
-                                Sí, eliminar noticia
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                        </div>
-                    </Card>
-                    ))}
-                </div>
-                ) : <p className="text-muted-foreground text-center">No hay noticias publicadas.</p>
-            }
-            </CardContent>
-        </Card>
+        {isAdmin && (
+          <Card>
+              <CardHeader>
+              <CardTitle>Gestionar Todas las Noticias</CardTitle>
+              <CardDescription>{isAdmin ? 'Edita o elimina las noticias existentes.' : 'Visualiza todas las noticias del sistema.'}</CardDescription>
+              </CardHeader>
+              <CardContent>
+              {isFetchingNews ? <div className="flex justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div> :
+              allNews.length > 0 ? (
+                  <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+                      {allNews.map(article => (
+                      <Card key={article.id} className="flex items-center gap-4 p-4">
+                          <Image src={article.imageUrl} alt={article.title} width={80} height={50} className="rounded-md object-cover" />
+                          <div className="flex-1">
+                          <h3 className="font-bold">{article.title}</h3>
+                          <p className="text-sm text-muted-foreground">Estado: <span className="font-medium">{article.status}</span></p>
+                          </div>
+                          <div className="flex gap-2">
+                          <Button variant="outline" size="icon" onClick={() => handleEditNews(article)} disabled={!isAdmin}>
+                              <Edit className="h-4 w-4" />
+                          </Button>
+                          <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                              <Button variant="destructive" size="icon" disabled={!isAdmin}>
+                                  <Trash2 className="h-4 w-4" />
+                              </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                              <AlertDialogHeader>
+                                  <AlertDialogTitle>¿Estás seguro de eliminar esta noticia?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                  Esta acción no se puede deshacer. La noticia se eliminará permanentemente.
+                                  </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => handleDeleteNews(article.id)} className="bg-destructive hover:bg-destructive/90">
+                                  Sí, eliminar noticia
+                                  </AlertDialogAction>
+                              </AlertDialogFooter>
+                              </AlertDialogContent>
+                          </AlertDialog>
+                          </div>
+                      </Card>
+                      ))}
+                  </div>
+                  ) : <p className="text-muted-foreground text-center">No hay noticias publicadas.</p>
+              }
+              </CardContent>
+          </Card>
+        )}
       </div>
 
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
@@ -416,5 +427,3 @@ export default function AdminNewsPage() {
     </main>
   );
 }
-
-    
