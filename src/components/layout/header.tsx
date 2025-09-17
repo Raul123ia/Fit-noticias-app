@@ -23,7 +23,6 @@ const links = [
   { href: '/news', label: 'Noticias', icon: Newspaper },
   { href: '/events', label: 'Eventos', icon: CalendarIcon },
   { href: '/calendar', label: 'Calendario', icon: CalendarIcon },
-  { href: '/dates', label: 'Fechas', icon: Milestone },
   { href: '/saved', label: 'Guardados', icon: Bookmark },
 ];
 

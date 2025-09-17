@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useEvents, useImportantDates } from '@/hooks/use-firestore';
-import type { Event, ImportantDate } from '@/lib/types';
+import type { Event } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { Clock, MapPin, Calendar as CalendarIcon, Milestone, CheckCircle, Loader2 } from 'lucide-react';
 import {addDays, parse, isWithinInterval, format, startOfDay} from 'date-fns';
@@ -35,16 +35,14 @@ function getDatesInRange(startDate: string, endDate?: string) {
 export default function EventCalendar() {
   const [date, setDate] = useState<Date | undefined>(new Date());
   const { events, loading: eventsLoading } = useEvents();
-  const { importantDates, loading: datesLoading } = useImportantDates();
   const { attendingIds, isLoaded: attendanceLoaded } = useEventAttendance();
 
-  const isLoading = eventsLoading || datesLoading || !attendanceLoaded;
+  const isLoading = eventsLoading || !attendanceLoaded;
 
-  const { eventDates, importantDateDates, attendingEventDates } = useMemo(() => {
-    if (isLoading) return { eventDates: [], importantDateDates: [], attendingEventDates: []};
+  const { eventDates, attendingEventDates } = useMemo(() => {
+    if (isLoading) return { eventDates: [], attendingEventDates: []};
 
     const eventDates = new Set<number>();
-    const importantDateDates = new Set<number>();
     const attendingEventDates = new Set<number>();
 
     events.forEach(event => {
@@ -61,19 +59,14 @@ export default function EventCalendar() {
       });
     });
 
-    importantDates.forEach(d => {
-       importantDateDates.add(parseDate(d.startDate).getTime());
-    });
-    
     return {
         eventDates: Array.from(eventDates).map(d => new Date(d)),
-        importantDateDates: Array.from(importantDateDates).map(d => new Date(d)),
         attendingEventDates: Array.from(attendingEventDates).map(d => new Date(d)),
     };
-  }, [events, importantDates, attendingIds, isLoading]);
+  }, [events, attendingIds, isLoading]);
 
   const selectedItems = useMemo(() => {
-    if (!date || isLoading) return { selectedEvents: [], selectedDates: [] };
+    if (!date || isLoading) return { selectedEvents: [] };
     
     const selectedDate = startOfDay(date);
     
@@ -84,19 +77,14 @@ export default function EventCalendar() {
       return isWithinInterval(selectedDate, { start: startOfDay(eventStart), end: startOfDay(eventEnd) });
     });
 
-    const selectedDates = importantDates.filter(d => {
-        return parseDate(d.startDate).getTime() === selectedDate.getTime();
-    });
+    return { selectedEvents };
 
-    return { selectedEvents, selectedDates };
+  }, [date, events, isLoading]);
 
-  }, [date, events, importantDates, isLoading]);
-
-  const { selectedEvents, selectedDates } = selectedItems;
+  const { selectedEvents } = selectedItems;
 
   const modifiers = {
     event: eventDates,
-    importantDate: importantDateDates,
     attending: attendingEventDates,
   };
 
@@ -104,10 +92,6 @@ export default function EventCalendar() {
     event: {
         color: 'hsl(var(--secondary-foreground))',
         backgroundColor: 'hsl(var(--secondary))',
-    },
-    importantDate: {
-        color: 'hsl(var(--primary-foreground))',
-        backgroundColor: 'hsl(var(--primary))',
     },
     attending: {
         color: 'hsl(var(--primary-foreground))',
@@ -146,7 +130,7 @@ export default function EventCalendar() {
             </div>
             <div className="flex items-center gap-2">
               <div className="w-4 h-4 rounded-full bg-primary" />
-              <span>Fechas/Eventos Importantes</span>
+              <span>Eventos Guardados</span>
             </div>
           </div>
         </CardContent>
@@ -159,7 +143,7 @@ export default function EventCalendar() {
             <div className="flex h-40 items-center justify-center rounded-lg border-2 border-dashed">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
-        ) : selectedEvents.length > 0 || selectedDates.length > 0 ? (
+        ) : selectedEvents.length > 0 ? (
           <div className="space-y-4">
             {selectedEvents.length > 0 && <h3 className={cn("text-lg font-semibold flex items-center gap-2", attendingIds.has(selectedEvents[0].id) ? 'text-primary' : 'text-secondary')}><CalendarIcon className="h-5 w-5"/>Eventos</h3>}
             {selectedEvents.map(event => (
@@ -178,20 +162,6 @@ export default function EventCalendar() {
                       <MapPin className="h-4 w-4" />
                       <span>{event.location}</span>
                     </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-
-            {selectedDates.length > 0 && <h3 className="text-lg font-semibold text-primary flex items-center gap-2 mt-4"><Milestone className="h-5 w-5"/>Fechas Importantes</h3>}
-             {selectedDates.map(d => (
-              <Link key={d.id} href={`/dates`} className="block">
-                <Card className="transition-shadow hover:shadow-md">
-                   <CardHeader className="p-4">
-                    <CardTitle className="text-base">{d.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="px-4 pb-4">
-                    <p className="text-sm text-muted-foreground">{d.description}</p>
                   </CardContent>
                 </Card>
               </Link>

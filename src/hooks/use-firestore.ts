@@ -206,8 +206,6 @@ export function useNews() {
     const fetchNews = async () => {
       try {
         const newsCollection = collection(db, 'news');
-        // We fetch all news ordered by date and filter on the client
-        // to avoid needing a composite index in Firestore.
         const q = query(newsCollection, orderBy('createdAt', 'desc'));
         const newsSnapshot = await getDocs(q);
         const newsList = newsSnapshot.docs
@@ -219,7 +217,7 @@ export function useNews() {
               date: data.createdAt ? format(data.createdAt.toDate(), "d 'de' MMMM, yyyy", { locale: es }) : 'Fecha no disponible',
             } as NewsArticle;
           })
-          .filter(article => article.status === 'approved'); // Filter in-memory
+          .filter(article => article.status === 'approved'); 
 
         setNews(newsList);
       } catch (err: any) {
@@ -284,7 +282,10 @@ export function useImportantDates() {
     const [error, setError] = useState<Error | null>(null);
   
     useEffect(() => {
-      if (!db) return;
+      if (!db) {
+        setLoading(false);
+        return;
+      };
       const fetchDates = async () => {
         try {
           const datesCollection = collection(db, 'importantDates');

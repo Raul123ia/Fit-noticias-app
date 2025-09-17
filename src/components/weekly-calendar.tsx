@@ -112,7 +112,7 @@ export default function WeeklyCalendar({ events, importantDates }: WeeklyCalenda
              <h3 className="font-semibold">
                 Actividad para {format(selectedDate, "do 'de' MMMM", { locale: es })}
              </h3>
-             {selectedItems.events.length > 0 || selectedItems.dates.length > 0 ? (
+             {selectedItems.events.length > 0 ? (
                 <div className="space-y-3 max-h-48 overflow-y-auto pr-2">
                     {selectedItems.events.map(event => (
                       <Link key={event.id} href={`/events/${event.id}`} className="block">
@@ -121,16 +121,6 @@ export default function WeeklyCalendar({ events, importantDates }: WeeklyCalenda
                             <div>
                                 <p className="font-medium text-sm leading-tight">{event.title}</p>
                                 <p className="text-xs text-muted-foreground">{event.time} - {event.location}</p>
-                            </div>
-                         </div>
-                      </Link>
-                    ))}
-                    {selectedItems.dates.map(date => (
-                      <Link key={date.id} href={`/dates`} className="block">
-                         <div className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/50">
-                            <div className="w-2 h-2 rounded-full bg-secondary mt-1.5 shrink-0"></div>
-                             <div>
-                                <p className="font-medium text-sm leading-tight">{date.title}</p>
                             </div>
                          </div>
                       </Link>
