@@ -2,15 +2,11 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    // Allow read access to anyone for all files.
+    // Allow public read access to all files.
+    // Allow write access (uploads) only to authenticated users.
     match /{allPaths=**} {
       allow read: if true;
-    }
-    // Allow write access (uploads) only to authenticated users.
-    // We restrict by folder path. For example, only admins can upload to 'admin-files/'.
-    // For now, allow any authenticated user to upload to 'events/' and 'news/'.
-    match /{folder}/{fileName} {
-       allow write: if request.auth != null && (folder == 'events' || folder == 'news');
+      allow write: if request.auth != null;
     }
   }
 }
