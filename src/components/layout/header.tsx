@@ -40,13 +40,17 @@ export default function Header() {
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 justify-between">
       <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
         <Link href="/dashboard" className="flex items-center gap-2 text-lg font-semibold md:text-base">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
-                <path d="M7 10v10" stroke="white" strokeWidth="3" />
-                <path d="M4 10h6" stroke="white" strokeWidth="3" />
-                <path d="M14 10v10" stroke="white" strokeWidth="3" />
-                <path d="M14 15h-3" stroke="white" strokeWidth="3" />
-                <path d="M20 10v10" stroke="white" strokeWidth="3" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg">
+             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" className="h-8 w-8">
+              <g fill="hsl(var(--primary))">
+                <path d="M48,48 L48,154 L72,184 L72,96 L152,96 L152,48 L48,48 Z" />
+                <path d="M72,112 L152,112 L152,160 L72,160 L72,112 Z" />
+                <path d="M176,48 L176,82 L152,106 L152,160 L176,160 L176,208 L208,208 L208,48 L176,48 Z" />
+              </g>
+              <g fill="hsl(var(--muted-foreground))">
+                <path d="M48,160 L72,192 L72,160 L48,160 Z" />
+                <path d="M152,48 L176,72 L176,48 L152,48 Z" />
+              </g>
             </svg>
           </div>
           <span className="sr-only">FIT Noticias</span>
@@ -88,13 +92,17 @@ export default function Header() {
           </SheetHeader>
           <nav className="grid gap-6 text-lg font-medium">
             <Link href="/dashboard" className="flex items-center gap-2 text-lg font-semibold">
-               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
-                    <path d="M7 10v10" stroke="white" strokeWidth="3" />
-                    <path d="M4 10h6" stroke="white" strokeWidth="3" />
-                    <path d="M14 10v10" stroke="white" strokeWidth="3" />
-                    <path d="M14 15h-3" stroke="white" strokeWidth="3" />
-                    <path d="M20 10v10" stroke="white" strokeWidth="3" />
+               <div className="flex h-10 w-10 items-center justify-center rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" className="h-8 w-8">
+                  <g fill="hsl(var(--primary))">
+                    <path d="M48,48 L48,154 L72,184 L72,96 L152,96 L152,48 L48,48 Z" />
+                    <path d="M72,112 L152,112 L152,160 L72,160 L72,112 Z" />
+                    <path d="M176,48 L176,82 L152,106 L152,160 L176,160 L176,208 L208,208 L208,48 L176,48 Z" />
+                  </g>
+                  <g fill="hsl(var(--muted-foreground))">
+                    <path d="M48,160 L72,192 L72,160 L48,160 Z" />
+                    <path d="M152,48 L176,72 L176,48 L152,48 Z" />
+                  </g>
                 </svg>
                </div>
               <span className="sr-only">FIT Noticias</span>
