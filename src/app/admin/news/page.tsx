@@ -124,24 +124,22 @@ export default function AdminNewsPage() {
   };
 
   const handleEditNews = (article: NewsArticle) => {
+    if (!isAdmin) return; // Extra security check
     setSelectedNews(article);
     setIsEditDialogOpen(true);
   };
 
   const handleUpdateNews = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!db || !selectedNews) return;
+    if (!db || !selectedNews || !isAdmin) return;
 
     const values: Partial<NewsArticle> = {
       title: e.currentTarget.title.value,
       excerpt: e.currentTarget.excerpt.value,
       imageUrl: e.currentTarget.imageUrl.value,
       category: e.currentTarget.category.value,
+      status: e.currentTarget.status.value as 'pending' | 'approved' | 'rejected',
     };
-    
-    if (isAdmin) {
-        values.status = e.currentTarget.status.value as 'pending' | 'approved' | 'rejected';
-    }
 
     try {
       const newsRef = doc(db, 'news', selectedNews.id);
@@ -310,7 +308,7 @@ export default function AdminNewsPage() {
         <Card>
             <CardHeader>
             <CardTitle>Gestionar Todas las Noticias</CardTitle>
-            <CardDescription>Edita o elimina las noticias existentes.</CardDescription>
+            <CardDescription>{isAdmin ? 'Edita o elimina las noticias existentes.' : 'Visualiza todas las noticias del sistema.'}</CardDescription>
             </CardHeader>
             <CardContent>
             {isFetchingNews ? <div className="flex justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div> :
@@ -324,7 +322,7 @@ export default function AdminNewsPage() {
                         <p className="text-sm text-muted-foreground">Estado: <span className="font-medium">{article.status}</span></p>
                         </div>
                         <div className="flex gap-2">
-                        <Button variant="outline" size="icon" onClick={() => handleEditNews(article)}>
+                        <Button variant="outline" size="icon" onClick={() => handleEditNews(article)} disabled={!isAdmin}>
                             <Edit className="h-4 w-4" />
                         </Button>
                         <AlertDialog>
@@ -392,21 +390,21 @@ export default function AdminNewsPage() {
                 <Label htmlFor="category">Categoría</Label>
                 <Input id="category" name="category" defaultValue={selectedNews.category} />
               </div>
-              {isAdmin && (
-                <div>
-                    <Label htmlFor="status">Estado</Label>
-                    <Select name="status" defaultValue={selectedNews.status}>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Selecciona un estado" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="pending">Pendiente</SelectItem>
-                            <SelectItem value="approved">Aprobado</SelectItem>
-                            <SelectItem value="rejected">Rechazado</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-              )}
+              
+              <div>
+                  <Label htmlFor="status">Estado</Label>
+                  <Select name="status" defaultValue={selectedNews.status}>
+                      <SelectTrigger>
+                          <SelectValue placeholder="Selecciona un estado" />
+                      </SelectTrigger>
+                      <SelectContent>
+                          <SelectItem value="pending">Pendiente</SelectItem>
+                          <SelectItem value="approved">Aprobado</SelectItem>
+                          <SelectItem value="rejected">Rechazado</SelectItem>
+                      </SelectContent>
+                  </Select>
+              </div>
+              
               <DialogFooter className="pt-4">
                 <Button type="button" variant="secondary" onClick={() => setIsEditDialogOpen(false)}>Cancelar</Button>
                 <Button type="submit">Guardar Cambios</Button>
@@ -418,3 +416,5 @@ export default function AdminNewsPage() {
     </main>
   );
 }
+
+    
