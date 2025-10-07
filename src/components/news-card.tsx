@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -27,13 +28,13 @@ export default function NewsCard({ article }: NewsCardProps) {
   return (
     <Card className="flex flex-col overflow-hidden transition-all hover:shadow-lg w-full">
       <CardHeader className="p-0">
-        <div className="relative h-48 w-full">
+        <div className="relative h-48 w-full bg-muted/30">
           <Image
             src={article.imageUrl}
             alt={article.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover"
+            className="object-contain"
             data-ai-hint="article photo"
           />
            <div className="absolute top-2 right-2">

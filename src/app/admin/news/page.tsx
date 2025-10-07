@@ -290,7 +290,9 @@ export default function AdminNewsPage() {
                             <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2">
                                 {pendingNews.map(article => (
                                     <Card key={article.id} className="flex flex-col sm:flex-row items-start gap-4 p-4">
-                                        <Image src={article.imageUrl} alt={article.title} width={100} height={60} className="rounded-md object-cover aspect-[5/3]" />
+                                        <div className="relative w-full sm:w-32 h-20 bg-muted/30 rounded-md overflow-hidden">
+                                            <Image src={article.imageUrl} alt={article.title} fill className="object-contain" />
+                                        </div>
                                         <div className="flex-1">
                                             <h3 className="font-bold">{article.title}</h3>
                                             <p className="text-xs text-muted-foreground mt-1">{article.category}</p>
@@ -318,7 +320,9 @@ export default function AdminNewsPage() {
                         <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2">
                             {allNews.map(article => (
                             <Card key={article.id} className="flex items-center gap-4 p-4">
-                                <Image src={article.imageUrl} alt={article.title} width={80} height={50} className="rounded-md object-cover" />
+                                <div className="relative w-20 h-14 bg-muted/30 rounded-md overflow-hidden">
+                                    <Image src={article.imageUrl} alt={article.title} fill className="object-contain" />
+                                </div>
                                 <div className="flex-1">
                                 <h3 className="font-bold">{article.title}</h3>
                                 <p className="text-sm text-muted-foreground">Estado: <span className="font-medium">{article.status}</span></p>

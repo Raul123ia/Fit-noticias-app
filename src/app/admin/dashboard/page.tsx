@@ -447,7 +447,9 @@ export default function AdminDashboardPage() {
                         <div className="space-y-4">
                             {pendingEvents.map(event => (
                                 <Card key={event.id} className="flex flex-col sm:flex-row items-start gap-4 p-4">
-                                    <Image src={event.imageUrl} alt={event.title} width={120} height={80} className="rounded-md object-cover aspect-[3/2]" />
+                                    <div className="relative w-full sm:w-32 h-24 bg-muted/30 rounded-md overflow-hidden">
+                                        <Image src={event.imageUrl} alt={event.title} fill className="object-contain" />
+                                    </div>
                                     <div className="flex-1">
                                         <h3 className="font-bold">{event.title}</h3>
                                         <p className="text-xs text-muted-foreground mt-1">{event.startDate} a las {event.time}</p>

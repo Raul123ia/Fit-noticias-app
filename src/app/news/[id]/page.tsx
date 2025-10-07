@@ -43,12 +43,12 @@ export default function NewsDetailPage() {
       <div className="container mx-auto max-w-4xl px-4">
         <Card className="overflow-hidden">
           <CardHeader className="p-0">
-            <div className="relative h-64 w-full md:h-96">
+            <div className="relative h-64 w-full md:h-96 bg-muted/30">
               <Image
                 src={article.imageUrl}
                 alt={article.title}
                 fill
-                className="object-cover"
+                className="object-contain"
                 data-ai-hint="article photo"
               />
             </div>
